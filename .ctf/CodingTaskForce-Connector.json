@@ -1,0 +1,11 @@
+{
+  "chatGPT-project": "Taunaria-Voice-Studio",
+  "codex-project": "Taunaria-Voice-Studio",
+  "ctf-projekt": {
+    "key": "TVS",
+    "name": "Taunaria Voice Studio"
+  },
+  "github": {
+    "repository_url": "https://github.com/Taunaria/Taunaria-Voice-Studio"
+  }
+}

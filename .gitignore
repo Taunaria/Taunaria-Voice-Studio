@@ -1,0 +1,46 @@
+# Unity generated
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/
+MemoryCaptures/
+Recordings/
+
+# Local artifacts
+artifacts/
+*.log
+
+# Local env / secrets
+.env.local
+.env.*.local
+.secrets/
+*.secret.*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.user
+*.suo
+
+# Scratch / QA
+assets/generated/**/tmp/
+assets/qa/
+
+# Only share the CTF connector
+/.ctf/*
+!/.ctf/CodingTaskForce-Connector.json
+
+# Local credentials and tool caches
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.key
+.venv/
+__pycache__/
+node_modules/
+.build/
