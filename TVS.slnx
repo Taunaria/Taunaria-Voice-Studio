@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/Core/TVS.Core.csproj" />
+  <Project Path="src/Application/TVS.Application.csproj" />
+  <Project Path="src/Storage/TVS.Storage.csproj" />
+  <Project Path="src/Desktop/TVS.Desktop.csproj" />
+  <Project Path="tests/TVS.Tests.csproj" />
+</Solution>

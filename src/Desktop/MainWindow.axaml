@@ -1,0 +1,199 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TVS.Desktop"
+        x:Class="TVS.Desktop.MainWindow" x:DataType="vm:Shell"
+        Title="Taunaria Voice Studio" Width="1120" Height="700" MinWidth="940" MinHeight="540"
+        Background="#081724" Foreground="#F1F7FD" FontSize="15">
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Padding" Value="15,9"/>
+      <Setter Property="Background" Value="#193346"/>
+      <Setter Property="BorderBrush" Value="#37556A"/>
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.active">
+      <Setter Property="Background" Value="#08545D"/>
+      <Setter Property="BorderBrush" Value="#14D7C8"/>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#1EE3D1"/>
+      <Setter Property="Foreground" Value="#04202A"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="#AAC2D3"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.tile">
+      <Setter Property="Background" Value="#102638"/>
+      <Setter Property="BorderBrush" Value="#35546B"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+    </Style>
+  </Window.Styles>
+  <Grid ColumnDefinitions="222,*">
+    <Border BorderBrush="#294554" Background="#0C1E2C" BorderThickness="0,0,1,0" Padding="12,22">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="9,0,0,32">
+          <Path Stroke="#FFC641" StrokeThickness="3" VerticalAlignment="Center"
+                Data="M2 13V21M8 8V26M14 1V33M20 5V29M26 10V24M32 13V21"/>
+          <TextBlock FontSize="19" FontWeight="Bold" Text="Taunaria&#10;Voice Studio"/>
+        </StackPanel>
+        <Button DockPanel.Dock="Bottom" Classes="nav" VerticalAlignment="Bottom" Classes.active="{Binding InSettings}"
+                Command="{Binding NavigateCommand}" CommandParameter="settings" AutomationProperties.Name="{Binding Text.Settings}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Path Data="M12 2A10 10 0 1 1 11.99 2M12 8A4 4 0 1 1 11.99 8" Stroke="#B8D7E2" StrokeThickness="1.5" Width="24" Height="24"/>
+            <TextBlock Text="{Binding Text.Settings}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <StackPanel Spacing="6">
+        <Button Classes="nav" Classes.active="{Binding InCatalog}"
+                Command="{Binding NavigateCommand}" CommandParameter="projects" AutomationProperties.Name="{Binding Text.Projects}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Path Data="M1 4H9L11 7H23V21H1Z M1 9H23" Stroke="#B8D7E2" StrokeThickness="1.5" Width="24" Height="24"/>
+            <TextBlock Text="{Binding Text.Projects}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="nav" Classes.active="{Binding InCast}" IsEnabled="{Binding HasProject}"
+                Command="{Binding NavigateCommand}" CommandParameter="characters" AutomationProperties.Name="{Binding Text.Characters}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Path Data="M12 2A5 5 0 1 1 11.99 2 M2 22C2 10 22 10 22 22Z" Stroke="#B8D7E2" StrokeThickness="1.5" Width="24" Height="24"/>
+            <TextBlock Text="{Binding Text.Characters}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="nav" Classes.active="{Binding InVoices}" IsEnabled="{Binding HasProject}"
+                Command="{Binding NavigateCommand}" CommandParameter="voices" AutomationProperties.Name="{Binding Text.Voices}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Path Data="M4 3V11M4 15V21M12 3V7M12 11V21M20 3V14M20 18V21M1 13H7M9 9H15M17 16H23" Stroke="#B8D7E2" StrokeThickness="1.5" Width="24" Height="24"/>
+            <TextBlock Text="{Binding Text.Voices}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="nav" Classes.active="{Binding InDialogs}" IsEnabled="{Binding HasProject}"
+                Command="{Binding NavigateCommand}" CommandParameter="dialogs" AutomationProperties.Name="{Binding Text.Dialogs}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Path Data="M2 3H22V18H11L6 22V18H2Z M6 8H18M6 12H14" Stroke="#B8D7E2" StrokeThickness="1.5" Width="24" Height="24"/>
+            <TextBlock Text="{Binding Text.Dialogs}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="nav" Classes.active="{Binding InReview}" IsEnabled="{Binding HasProject}"
+                Command="{Binding NavigateCommand}" CommandParameter="review" AutomationProperties.Name="{Binding Text.Review}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Path Data="M2 14V21H22V14M12 16V2M6 8L12 2L18 8" Stroke="#B8D7E2" StrokeThickness="1.5" Width="24" Height="24"/>
+            <TextBlock Text="{Binding Text.Review}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Column="1" RowDefinitions="70,*">
+      <Border BorderBrush="#294554" BorderThickness="0,0,0,1" Padding="26,0">
+        <Grid ColumnDefinitions="*,Auto">
+          <Button Classes="nav" Command="{Binding NavigateCommand}" CommandParameter="projects" Padding="0,8">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Path Data="M1 4H9L11 7H23V21H1Z M1 9H23" Stroke="#91B6CC" StrokeThickness="1.5"/>
+              <TextBlock MaxWidth="230" TextTrimming="CharacterEllipsis" Text="{Binding Header}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="muted" Text="{Binding Text.UiLanguage}" Margin="0,0,6,0"/>
+            <Button Content="DE" Classes.active="{Binding German}" Command="{Binding SwitchCommand}" CommandParameter="de"/>
+            <Button Content="EN" Classes.active="{Binding !German}" Command="{Binding SwitchCommand}" CommandParameter="en"/>
+            <Ellipse Fill="#4CDCC4" Width="7" Height="7" Margin="18,0,2,0"/>
+            <TextBlock Classes="muted" Text="Offline"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <ScrollViewer Grid.Row="1">
+        <StackPanel Margin="28,26,12,28" Spacing="20">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,16,0">
+            <TextBlock FontSize="30" FontWeight="Bold" Text="{Binding Title}"/>
+            <Button Grid.Column="1" Classes="primary" IsVisible="{Binding CanAdd}" Command="{Binding BeginCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Stroke="#04202A" StrokeThickness="2" Data="M1 8H15M8 1V15" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding AddLabel}"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+          <TextBlock Foreground="#FFB892" TextWrapping="Wrap" IsVisible="{Binding HasWarning}" Text="{Binding Warning}"/>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" IsVisible="{Binding Editing}" Margin="0,0,16,0">
+            <TextBox Text="{Binding Draft}" PlaceholderText="{Binding Placeholder}" MaxLength="80">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}"/>
+                <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}"/>
+              </TextBox.KeyBindings>
+            </TextBox>
+            <Button Grid.Column="1" Content="{Binding Text.Cancel}" Command="{Binding CancelCommand}"/>
+            <Button Grid.Column="2" Classes="primary" Content="{Binding Text.Create}" Command="{Binding SaveCommand}"/>
+          </Grid>
+          <StackPanel IsVisible="{Binding InCatalog}">
+            <TextBlock Classes="muted" IsVisible="{Binding Empty}" Text="{Binding Text.Empty}"/>
+            <ItemsControl ItemsSource="{Binding Cards}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:Card">
+                  <Border Classes="tile" Width="410" Margin="0,0,16,16" ClipToBounds="True">
+                    <StackPanel>
+                      <Border Height="105" CornerRadius="11,11,0,0">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
+                            <GradientStop Color="#094552" Offset="0"/>
+                            <GradientStop Color="#116374" Offset="0.5"/>
+                            <GradientStop Color="#193357" Offset="1"/>
+                          </LinearGradientBrush>
+                        </Border.Background>
+                        <Path Stroke="#60F5DE" StrokeThickness="3" HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Data="M0 38V42 M6 37V43 M12 37V43 M18 38V42 M24 35V45 M30 31V49 M36 28V52 M42 28V52 M48 32V48 M54 38V42 M60 33V47 M66 30V50 M72 31V49 M78 34V46 M84 37V43 M90 38V42 M96 35V45 M102 29V51 M108 23V57 M114 21V59 M120 26V54 M126 36V44 M132 28V52 M138 18V62 M144 16V64 M150 20V60 M156 29V51 M162 37V43 M168 36V44 M174 36V44 M180 29V51 M186 24V56 M192 26V54 M198 35V45 M204 28V52 M210 18V62 M216 14V66 M222 17V63 M228 26V54 M234 36V44 M240 33V47 M246 32V48 M252 35V45 M258 37V43 M264 35V45 M270 37V43 M276 35V45 M282 29V51 M288 26V54 M294 26V54 M300 30V50 M306 36V44 M312 35V45 M318 33V47 M324 33V47 M330 35V45 M336 37V43 M342 38V42 M348 38V42"/>
+                      </Border>
+                      <StackPanel Margin="18,16" Spacing="10">
+                        <TextBlock Text="{Binding Name}" FontSize="21" FontWeight="Bold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                        <TextBlock Classes="muted" Text="{Binding Info}"/>
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Classes="muted" Text="{Binding Languages}"/>
+                          <Button Grid.Column="1" Classes="primary" Content="{Binding Resume}" Command="{Binding Open}"/>
+                        </Grid>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding InCast}" Spacing="16" Margin="0,0,16,0">
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <TextBlock Classes="muted" Text="{Binding Text.Language}"/>
+              <ItemsControl ItemsSource="{Binding Languages}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LocaleRow">
+                    <Button Content="{Binding Tag}" Classes.active="{Binding Active}" Command="{Binding Pick}"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock Classes="muted" Text="{Binding Text.EmptyCast}" IsVisible="{Binding NoCast}"/>
+            <ItemsControl ItemsSource="{Binding Cast}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CastRow">
+                  <Border Classes="tile" Padding="16" Margin="0,0,0,10">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="18"/>
+                      <Button Grid.Column="1" Classes.active="{Binding Active}" Content="{Binding Action}" Command="{Binding Pick}"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Other}" Text="{Binding Explanation}"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</Window>

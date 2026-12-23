@@ -44,3 +44,9 @@ assets/qa/
 __pycache__/
 node_modules/
 .build/
+
+# .NET and private studio data
+bin/
+obj/
+.vs/
+*.sqlite*
