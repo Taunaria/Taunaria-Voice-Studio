@@ -7,7 +7,7 @@ using TVS.Core;
 
 namespace TVS.Storage;
 
-public sealed class LocalStore : IProjectStore
+public sealed partial class LocalStore : IProjectStore, IAudioAnalysisCache
 {
     private readonly string root;
 

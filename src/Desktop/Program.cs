@@ -25,7 +25,13 @@ public sealed class App : Avalonia.Application
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = new MainWindow { DataContext = new Shell(new Studio(new LocalStore())) };
+        {
+            var store = new LocalStore();
+            desktop.MainWindow = new MainWindow
+            {
+                DataContext = new Shell(new Studio(store), new WaveReader(store), new AudioPlayer(new SdlOutput()))
+            };
+        }
         base.OnFrameworkInitializationCompleted();
     }
 }

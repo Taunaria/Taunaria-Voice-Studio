@@ -6,6 +6,25 @@ public sealed record Labels(bool German)
     public string Characters => German ? "Figuren" : "Characters";
     public string Dialogs => German ? "Dialoge" : "Dialogs";
     public string Voices => German ? "Stimmstudio" : "Voice studio";
+    public string Preview => German ? "Lokale Hörprobe" : "Local preview";
+    public string PreviewHint => German ? "Die Originale bleiben unverändert. Die Auswahl gilt bis zum Verlassen des Stimmstudios."
+        : "Originals stay unchanged. Selections last until you leave the voice studio.";
+    public string Choose => German ? "WAV wählen" : "Choose WAV";
+    public string Play => German ? "Abspielen" : "Play";
+    public string Stop => German ? "Stopp" : "Stop";
+    public string Match => German ? "Pegelabgleich" : "Match loudness";
+    public string Repeat => German ? "Wiederholen" : "Loop";
+    public string Playing => German ? "Wiedergabe" : "Playing";
+    public string EmptyTake => German ? "Keine Aufnahme gewählt" : "No recording selected";
+    public string Silent => German ? "Stille" : "Silent";
+    public string TooShort => German ? "Zu kurz für die Messung" : "Too short to measure";
+    public string Loading => German ? "Lade Hörprobe …" : "Loading preview …";
+    public string FileError => German ? "Datei nicht geladen. Bitte eine lesbare PCM-WAV in Mono oder Stereo wählen."
+        : "File not loaded. Choose a readable mono or stereo PCM WAV.";
+    public string DeviceError => German ? "Wiedergabe fehlgeschlagen. Ausgabegerät prüfen und erneut abspielen."
+        : "Playback failed. Check the output device and play again.";
+    public string NoMatch => German ? "Kein Abgleich möglich. Beide Aufnahmen laufen mit Originalpegel."
+        : "Cannot match loudness. Both recordings play at their original levels.";
     public string Review => German ? "Prüfung & Export" : "Review & export";
     public string Settings => German ? "Einstellungen" : "Settings";
     public string Local => German ? "Lokal gespeichert" : "Stored locally";

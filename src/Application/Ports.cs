@@ -4,7 +4,19 @@ namespace TVS.Application;
 
 public interface IAudioPlayer
 {
-    Task PlayAsync(Stream audio, CancellationToken cancellation);
+    Task PlayAsync(Playback take, bool repeat = false, CancellationToken cancellation = default);
+    void Stop();
+}
+
+public interface IAudioOutput
+{
+    Task WriteAsync(float[] samples, int rate, int channels, CancellationToken cancellation);
+}
+
+public interface IAudioAnalysisCache
+{
+    AudioAnalysis? Read(Guid project, string hash);
+    void Write(Guid project, string hash, AudioAnalysis analysis);
 }
 
 public interface IVoiceProvider

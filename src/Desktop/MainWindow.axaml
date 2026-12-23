@@ -191,6 +191,55 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+          <ContentControl Content="{Binding Preview}" IsVisible="{Binding InVoices}" Margin="0,0,16,0">
+            <ContentControl.ContentTemplate>
+              <DataTemplate x:DataType="vm:AudioPreview">
+                <StackPanel Spacing="14">
+                  <TextBlock FontSize="21" FontWeight="SemiBold" Text="{Binding Text.Preview}"/>
+                  <Border Classes="tile" Padding="20,16">
+                    <StackPanel Spacing="12">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                        <TextBlock FontSize="19" FontWeight="SemiBold" Text="Take 1" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding FirstInfo}"/>
+                        <Button Grid.Column="2" Content="{Binding Text.Choose}" Click="ChooseWave" Tag="1"
+                                AutomationProperties.Name="{Binding Text.Choose, StringFormat='{}{0} · Take 1'}"/>
+                      </Grid>
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20">
+                        <Button Classes="primary" Classes.active="{Binding PlayingFirst}" VerticalAlignment="Center"
+                                Content="{Binding Text.Play}" IsEnabled="{Binding CanPlayFirst}"
+                                AutomationProperties.Name="{Binding Text.Play, StringFormat='{}{0} · Take 1'}"
+                                Command="{Binding PlayCommand}" CommandParameter="1"/>
+                        <vm:Waveform Grid.Column="1" Height="56" Recording="{Binding First}"/>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="tile" Padding="20,16">
+                    <StackPanel Spacing="12">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                        <TextBlock FontSize="19" FontWeight="SemiBold" Text="Take 2" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding SecondInfo}"/>
+                        <Button Grid.Column="2" Content="{Binding Text.Choose}" Click="ChooseWave" Tag="2"
+                                AutomationProperties.Name="{Binding Text.Choose, StringFormat='{}{0} · Take 2'}"/>
+                      </Grid>
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20">
+                        <Button Classes="primary" Classes.active="{Binding PlayingSecond}" VerticalAlignment="Center"
+                                Content="{Binding Text.Play}" IsEnabled="{Binding CanPlaySecond}"
+                                AutomationProperties.Name="{Binding Text.Play, StringFormat='{}{0} · Take 2'}"
+                                Command="{Binding PlayCommand}" CommandParameter="2"/>
+                        <vm:Waveform Grid.Column="1" Height="56" Recording="{Binding Second}"/>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                  <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="26">
+                    <CheckBox Content="{Binding Text.Match}" IsChecked="{Binding Matching}" IsEnabled="{Binding CanMatch}"/>
+                    <CheckBox Grid.Column="1" Content="{Binding Text.Repeat}" IsChecked="{Binding Repeat}"/>
+                    <Button Grid.Column="3" Content="{Binding Text.Stop}" Command="{Binding StopCommand}"/>
+                  </Grid>
+                  <TextBlock TextWrapping="Wrap" Foreground="#BDDAE6" Text="{Binding Message}"/>
+                </StackPanel>
+              </DataTemplate>
+            </ContentControl.ContentTemplate>
+          </ContentControl>
           <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Other}" Text="{Binding Explanation}"/>
         </StackPanel>
       </ScrollViewer>

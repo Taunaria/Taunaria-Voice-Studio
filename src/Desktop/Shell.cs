@@ -13,6 +13,8 @@ public sealed record LocaleRow(string Tag, bool Active, ICommand Pick);
 public sealed partial class Shell : ObservableObject
 {
     private readonly Studio studio;
+    private readonly WaveReader reader;
+    private readonly IAudioPlayer player;
     private Project[] projects = [];
     private Guid[] unavailable = [];
     private Project? current;
@@ -22,9 +24,11 @@ public sealed partial class Shell : ObservableObject
     [ObservableProperty] private string draft = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanAdd))] private bool editing;
 
-    public Shell(Studio studio)
+    public Shell(Studio studio, WaveReader reader, IAudioPlayer player)
     {
         this.studio = studio;
+        this.reader = reader;
+        this.player = player;
         Run(() =>
         {
             Text = new(studio.UiLanguage == "de");
@@ -52,7 +56,8 @@ public sealed partial class Shell : ObservableObject
     public string AddLabel => InCatalog ? Text.NewProject : Text.NewCharacter;
     public string Placeholder => InCatalog ? Text.Name : Text.CharacterName;
     public bool CanAdd => (InCatalog || InCast) && !Editing;
-    public bool Other => !InCatalog && !InCast;
+    public bool Other => !InCatalog && !InCast && !InVoices;
+    public AudioPreview? Preview { get; private set; }
     public string Explanation => InSettings ? Text.Hint : Text.Later;
     public string Warning => failed ? Text.Error : InCatalog && unavailable.Length > 0
         ? $"{Text.Unavailable} ({string.Join(", ", unavailable)})" : "";
@@ -90,8 +95,14 @@ public sealed partial class Shell : ObservableObject
     [RelayCommand]
     private void Navigate(string target) => Run(() =>
     {
+        if (target != "voices")
+        {
+            Preview?.Stop();
+            Preview = null;
+        }
         if (target == "projects") Browse();
         else if (HasProject || target == "settings") page = target;
+        if (InVoices) Preview ??= new AudioPreview(current!.Id, reader, player, Text);
         Cancel();
     });
 
@@ -100,6 +111,7 @@ public sealed partial class Shell : ObservableObject
     {
         studio.UiLanguage = language;
         Text = new(language == "de");
+        Preview?.Translate(Text);
     });
 
     [RelayCommand]

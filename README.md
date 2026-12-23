@@ -26,8 +26,35 @@ Ein Cross-Build ersetzt den Start auf dem jeweiligen Zielsystem nicht.
    je Projekt die zuvor ausgewählte Figur und Sprachfassung. Die Oberfläche bleibt englisch.
 
 Der Katalog beginnt leer. Das grafische Motiv auf den Karten ist dekorativ.
-Stimmstudio, Dialoge sowie Prüfung und Export sind Navigationsziele für spätere
-Ausbaustufen. Import, Audioausgabe und Anbieterverbindungen sind hier noch nicht aktiv.
+Dialoge sowie Prüfung und Export sind Navigationsziele für spätere Ausbaustufen.
+Import und Anbieterverbindungen sind hier noch nicht aktiv.
+
+## Lokale Hörprobe
+
+Im **Stimmstudio** über **WAV wählen** eine oder zwei lokale Aufnahmen öffnen.
+Die Vorschau akzeptiert RIFF/WAVE mit ganzzahligem PCM (Format 1, Mono oder Stereo,
+8/16/24/32 Bit, 8–192 kHz, höchstens 64 MiB und 16.777.216 Einzelwerte).
+Die Wellenform zeigt die Spitzen in 256 Zeitabschnitten, skaliert auf das jeweilige
+Maximum. Die Angaben neben dem Take beschreiben immer die Originalaufnahme.
+Beim Verlassen des Stimmstudios endet die Wiedergabe und die Auswahl wird verworfen.
+Nur die Analyse bleibt im Projekt unter `cache/audio-v<Version>-<SHA256>.json`.
+Der Cache kann bei geschlossener App entfernt werden.
+
+**Abspielen** wechselt direkt zum gewählten Take. **Wiederholen** vor dem Start
+einschalten, **Stopp** beendet auch die Schleife. Änderungen an Wiederholung und
+Pegelabgleich stoppen die laufende Ausgabe. Bei Gerätefehlern das Standardgerät
+prüfen und erneut abspielen. Die Ausgabe verwendet SDL 2 über Silk.NET.SDL.
+
+Der Pegelabgleich wird für zwei messbare Takes automatisch angeboten und lässt
+sich für beide zusammen abschalten. Die integrierte Lautheit in LUFS wird mit
+K-Gewichtung, 400-ms-Fenstern im Abstand von 100 ms und den Schwellen −70 LUFS
+und −10 LU relativ berechnet. Stille, durchgehend unter der Schwelle liegende
+Signale und Ausschnitte unter 400 ms erhalten keinen Lautheitswert.
+Ohne messbares Paar gilt der Originalpegel. Sonst ist das Wiedergabeziel
+−23 LUFS. Überschreitet eine berechnete Abtastspitze −1 dBFS, sinkt der Zielpegel
+für beide um denselben Betrag. Die Grenze bezieht sich auf digitale Abtastwerte
+vor der Geräteausgabe. Zwischenwerte nach einer Abtastratenwandlung werden nicht
+gemessen. Die Originaldateien werden nur gelesen.
 
 ## Daten und Sicherungen
 
@@ -67,3 +94,9 @@ Für Aufnahmen der gerenderten Skia-Fenster die Umgebungsvariable
 `TVS_SCREENSHOTS` auf ein Ausgabeverzeichnis außerhalb des Repositories setzen.
 Die Bilder enthalten nur Testdaten. Die native Fensterintegration ist gesondert
 auf beiden Plattformen zu prüfen.
+
+Für den automatisierten Test am echten Standardausgang
+`TVS_AUDIO_CHECK=1 dotnet test TVS.slnx --no-build --filter FullyQualifiedName~NativeOutput`
+ausführen (PowerShell zuvor `$env:TVS_AUDIO_CHECK="1"`). Der Test spielt einen
+leisen synthetischen Halbsekundenton ab. Er prüft Treiber und Pufferverarbeitung.
+Eine Hörprüfung bleibt separat erforderlich.
