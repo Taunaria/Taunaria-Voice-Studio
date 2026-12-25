@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
+using TVS.Core;
 
 namespace TVS.Application;
 
@@ -30,45 +31,10 @@ public sealed class WaveReader(IAudioAnalysisCache cache)
 
     public AudioClip Read(Guid project, Stream source, CancellationToken token = default)
     {
-        if (!source.CanSeek || source.Length - source.Position is < 44 or > MaxBytes)
-            throw new InvalidDataException();
-        var bytes = new byte[source.Length - source.Position];
-        source.ReadExactly(bytes);
-        token.ThrowIfCancellationRequested();
-        var hash = Convert.ToHexString(SHA256.HashData(bytes));
-        ReadOnlySpan<byte> file = bytes;
-        if (!file.StartsWith("RIFF"u8) || !file[8..].StartsWith("WAVE"u8) || Int(file[4..]) != file.Length - 8)
-            throw new InvalidDataException();
-
-        ReadOnlySpan<byte> format = default, data = default;
-        for (int pos = 12; pos < file.Length;)
-        {
-            var chunk = file[pos..];
-            if (chunk.Length < 8) throw new InvalidDataException();
-            int size = Int(chunk[4..]);
-            if (size < 0 || size > chunk.Length - 8) throw new InvalidDataException();
-            if (chunk.StartsWith("fmt "u8))
-            {
-                if (!format.IsEmpty || size < 16) throw new InvalidDataException();
-                format = chunk.Slice(8, size);
-            }
-            if (chunk.StartsWith("data"u8))
-            {
-                if (!data.IsEmpty || size == 0) throw new InvalidDataException();
-                data = chunk.Slice(8, size);
-            }
-            pos += 8 + size + (size & 1);
-            if (pos > file.Length) throw new InvalidDataException();
-        }
-
-        if (format.IsEmpty || data.IsEmpty || Short(format) != 1) throw new InvalidDataException();
-        int channels = Short(format[2..]), rate = Int(format[4..]), bits = Short(format[14..]);
-        if (channels is not (1 or 2) || rate is < 8000 or > 192000 || bits is not (8 or 16 or 24 or 32))
-            throw new InvalidDataException();
-        int width = bits / 8, stride = channels * width;
-        if (Short(format[12..]) != stride || Int(format[8..]) != rate * stride ||
-            data.Length % stride != 0 || data.Length / width > MaxSamples)
-            throw new InvalidDataException();
+        var bytes = ReadBytes(source, token);
+        var (metadata, offset) = Parse(bytes);
+        var data = bytes.AsSpan(offset, metadata.Frames * metadata.Channels * (metadata.BitDepth / 8));
+        int rate = metadata.SampleRate, channels = metadata.Channels, width = metadata.BitDepth / 8;
 
         var samples = new float[data.Length / width];
         for (int i = 0; i < samples.Length; i++)
@@ -84,13 +50,67 @@ public sealed class WaveReader(IAudioAnalysisCache cache)
             };
         }
 
-        var analysis = cache.Read(project, hash);
+        var analysis = cache.Read(project, metadata.Sha256);
         if (analysis is null)
         {
             analysis = AudioAnalysis.Measure(samples, rate, channels, token);
-            cache.Write(project, hash, analysis);
+            cache.Write(project, metadata.Sha256, analysis);
         }
-        return new(hash, rate, channels, samples, analysis);
+        return new(metadata.Sha256, rate, channels, samples, analysis);
+    }
+
+    public static WaveMetadata Inspect(Stream source, CancellationToken token = default) =>
+        Parse(ReadBytes(source, token)).Metadata;
+
+    private static byte[] ReadBytes(Stream source, CancellationToken token)
+    {
+        if (!source.CanSeek || source.Length - source.Position is < 44 or > MaxBytes)
+            throw new InvalidDataException();
+        var bytes = new byte[source.Length - source.Position];
+        source.ReadExactly(bytes);
+        token.ThrowIfCancellationRequested();
+        return bytes;
+    }
+
+    private static (WaveMetadata Metadata, int DataOffset) Parse(ReadOnlySpan<byte> file)
+    {
+        if (!file.StartsWith("RIFF"u8) || !file[8..].StartsWith("WAVE"u8) || Int(file[4..]) != file.Length - 8)
+            throw new InvalidDataException();
+
+        ReadOnlySpan<byte> format = default;
+        int dataOffset = 0, dataSize = 0;
+        for (int pos = 12; pos < file.Length;)
+        {
+            var chunk = file[pos..];
+            if (chunk.Length < 8) throw new InvalidDataException();
+            int size = Int(chunk[4..]);
+            if (size < 0 || size > chunk.Length - 8) throw new InvalidDataException();
+            if (chunk.StartsWith("fmt "u8))
+            {
+                if (!format.IsEmpty || size < 16) throw new InvalidDataException();
+                format = chunk.Slice(8, size);
+            }
+            if (chunk.StartsWith("data"u8))
+            {
+                if (dataSize != 0 || size == 0) throw new InvalidDataException();
+                dataOffset = pos + 8;
+                dataSize = size;
+            }
+            pos += 8 + size + (size & 1);
+            if (pos > file.Length) throw new InvalidDataException();
+        }
+
+        if (format.IsEmpty || dataSize == 0 || Short(format) != 1) throw new InvalidDataException();
+        int channels = Short(format[2..]), rate = Int(format[4..]), bits = Short(format[14..]);
+        if (channels is not (1 or 2) || rate is < 8000 or > 192000 || bits is not (8 or 16 or 24 or 32))
+            throw new InvalidDataException();
+        int width = bits / 8, stride = channels * width;
+        if (Short(format[12..]) != stride || Int(format[8..]) != rate * stride ||
+            dataSize % stride != 0 || dataSize / width > MaxSamples)
+            throw new InvalidDataException();
+
+        return (new(Convert.ToHexString(SHA256.HashData(file)), rate, channels, bits,
+            dataSize / stride, file.Length), dataOffset);
     }
 
     private static int Int(ReadOnlySpan<byte> bytes) => BinaryPrimitives.ReadInt32LittleEndian(bytes);

@@ -32,4 +32,12 @@ public interface IProjectStore
     Project Create(string name);
     Project AddCharacter(Guid projectId, string name);
     Project Remember(Guid projectId, Guid? characterId, Guid languageId);
+    (CharacterDetails Details, VoiceProfile[] Profiles) CharacterLibrary(Guid projectId, Guid characterId);
+    void AssignProfile(Guid projectId, Guid characterId, Guid? profileId);
+    void CreateAndAssignProfile(Guid projectId, Guid characterId, string name);
+    void SavePortrait(Guid projectId, Guid characterId, byte[]? portrait);
+    ScriptLibrary ReadScripts(Guid projectId, bool verifyMedia, CancellationToken token);
+    ImportPreview PreviewImport(Guid projectId, Guid characterId, string folder, ImportRow[] rows,
+        CancellationToken cancellation);
+    void Import(ImportPreview preview, CancellationToken cancellation);
 }

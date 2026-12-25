@@ -123,7 +123,7 @@
           </Grid>
           <TextBlock Foreground="#FFB892" TextWrapping="Wrap" IsVisible="{Binding HasWarning}" Text="{Binding Warning}"/>
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" IsVisible="{Binding Editing}" Margin="0,0,16,0">
-            <TextBox Text="{Binding Draft}" PlaceholderText="{Binding Placeholder}" MaxLength="80">
+            <TextBox x:Name="NameEditor" Text="{Binding Draft}" PlaceholderText="{Binding Placeholder}" MaxLength="80">
               <TextBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}"/>
                 <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}"/>
@@ -166,10 +166,11 @@
             </ItemsControl>
           </StackPanel>
           <StackPanel IsVisible="{Binding InCast}" Spacing="16" Margin="0,0,16,0">
-            <StackPanel Orientation="Horizontal" Spacing="16">
+            <TextBlock Classes="muted" Text="{Binding Text.EmptyCast}" IsVisible="{Binding NoCast}"/>
+            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasCharacter}">
               <TextBlock Classes="muted" Text="{Binding Text.Language}"/>
               <ItemsControl ItemsSource="{Binding Languages}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:LocaleRow">
                     <Button Content="{Binding Tag}" Classes.active="{Binding Active}" Command="{Binding Pick}"/>
@@ -177,15 +178,155 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
-            <TextBlock Classes="muted" Text="{Binding Text.EmptyCast}" IsVisible="{Binding NoCast}"/>
-            <ItemsControl ItemsSource="{Binding Cast}">
+            <Grid ColumnDefinitions="190,*" ColumnSpacing="14" IsVisible="{Binding !NoCast}">
+              <Border Classes="tile" Padding="12">
+                <StackPanel Spacing="10">
+                  <TextBox Text="{Binding CastSearch}" PlaceholderText="{Binding Text.FindCharacter}"
+                           AutomationProperties.Name="{Binding Text.FindCharacter}"/>
+                  <ItemsControl ItemsSource="{Binding Cast}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:CastRow">
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                Classes.active="{Binding Active}" Command="{Binding Pick}" Margin="0,0,0,5">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Classes="tile" Padding="16" IsVisible="{Binding HasCharacter}">
+                <StackPanel Spacing="14">
+                  <TextBlock FontSize="26" FontWeight="Bold" Text="{Binding CharacterName}" TextWrapping="Wrap"/>
+                  <Grid ColumnDefinitions="150,*" ColumnSpacing="16">
+                    <StackPanel Spacing="6">
+                      <Border Background="#0A1D2D" BorderBrush="#35546B" BorderThickness="1" CornerRadius="8"
+                              Height="150" ClipToBounds="True">
+                        <Grid>
+                          <Image Source="{Binding Portrait}" Stretch="UniformToFill"
+                                 AutomationProperties.Name="{Binding Text.Portrait}"/>
+                          <TextBlock Classes="muted" Text="{Binding Text.NoPortrait}" IsVisible="{Binding !HasPortrait}"
+                                     HorizontalAlignment="Center"/>
+                        </Grid>
+                      </Border>
+                      <Button Content="{Binding Text.ChoosePortrait}" Click="ChoosePortrait" HorizontalAlignment="Stretch"/>
+                      <Button Content="{Binding Text.RemovePortrait}" Command="{Binding RemovePortraitCommand}"
+                              IsVisible="{Binding HasPortrait}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="8">
+                      <TextBlock FontWeight="SemiBold" Text="{Binding Text.VoiceProfile}"/>
+                      <TextBlock Classes="muted" Text="{Binding AssignedProfileName}" TextTrimming="CharacterEllipsis"/>
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <ComboBox ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}"
+                                  AutomationProperties.Name="{Binding Text.VoiceProfile}" HorizontalAlignment="Stretch">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ProfileOption"><TextBlock Text="{Binding Name}"/></DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Grid.Column="1" Content="{Binding Text.Assign}" Command="{Binding AssignVoiceCommand}"/>
+                      </Grid>
+                      <TextBox Text="{Binding ProfileName}" MaxLength="80" PlaceholderText="{Binding Text.ProfileName}"
+                               AutomationProperties.Name="{Binding Text.ProfileName}"/>
+                      <Button Content="{Binding Text.CreateProfile}" Command="{Binding CreateVoiceCommand}"/>
+                      <Button Content="{Binding Text.ToVoices}" Command="{Binding NavigateCommand}" CommandParameter="voices"/>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Foreground="#FFB892" TextWrapping="Wrap" IsVisible="{Binding PortraitError}" Text="{Binding Text.BadPortrait}"/>
+                  <Separator/>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding Text.Versions}" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Classes="primary" Content="{Binding Text.ToDialogs}"
+                            Command="{Binding NavigateCommand}" CommandParameter="dialogs"/>
+                  </Grid>
+                  <TextBlock Classes="muted" Text="{Binding Text.NoVersions}" IsVisible="{Binding !HasVersions}" TextWrapping="Wrap"/>
+                  <ItemsControl ItemsSource="{Binding LanguageSummaries}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:LanguageSummary">
+                        <Border BorderBrush="#35546B" BorderThickness="0,0,0,1" Padding="6,8">
+                          <Grid ColumnDefinitions="80,65,*">
+                            <TextBlock Text="{Binding Language}" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Count}"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Status}" TextWrapping="Wrap"/>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding InDialogs}" Spacing="14" Margin="0,0,16,0">
+            <TextBlock Text="{Binding CharacterName}" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock Classes="muted" Text="{Binding Text.SelectCharacter}" IsVisible="{Binding !HasCharacter}"/>
+            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+              <Button Content="{Binding Text.Characters}" Command="{Binding NavigateCommand}" CommandParameter="characters"/>
+              <Button Classes="primary" Content="{Binding Text.Manifest}" Click="ChooseManifest"
+                      IsEnabled="{Binding CanOpenImport}"/>
+              <Button Content="{Binding Text.Verify}" Command="{Binding VerifyOriginalsCommand}"
+                      IsEnabled="{Binding CanVerifyOriginals}"/>
+              <Button Content="{Binding Text.Cancel}" Command="{Binding CancelImportCommand}"
+                      IsVisible="{Binding ImportBusy}"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding ImportNotice}" IsVisible="{Binding HasImportNotice}" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding MediaNotice}" IsVisible="{Binding HasMediaNotice}" TextWrapping="Wrap" Foreground="#FFB892"/>
+            <Border Classes="tile" Padding="16" IsVisible="{Binding HasImport}">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Text.ImportPreview}" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding ImportSummary}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="{Binding Text.Cancel}" Command="{Binding CancelImportCommand}"/>
+                  <Button Grid.Column="2" Classes="primary" Content="{Binding Text.CommitImport}"
+                          Command="{Binding CommitImportCommand}" IsEnabled="{Binding CanCommitImport}"/>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding ImportLines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ImportLine">
+                      <Border BorderBrush="#35546B" BorderThickness="0,0,0,1" Padding="0,7">
+                        <Grid ColumnDefinitions="225,*" ColumnSpacing="10">
+                          <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Key}" TextWrapping="Wrap"/>
+                            <TextBlock Classes="muted" Text="{Binding Action}" TextWrapping="Wrap"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Spacing="3">
+                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                            <TextBlock Classes="muted" Text="{Binding Audio}" IsVisible="{Binding HasAudio}" TextWrapping="Wrap"/>
+                            <TextBlock Foreground="#FFB892" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap"/>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasCharacter}">
+              <TextBlock Classes="muted" Text="{Binding Text.Language}"/>
+              <ItemsControl ItemsSource="{Binding Languages}" IsEnabled="{Binding !ImportBusy}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LocaleRow">
+                    <Button Content="{Binding Tag}" Classes.active="{Binding Active}" Command="{Binding Pick}"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock Classes="muted" IsVisible="{Binding !HasScripts}" Text="{Binding Text.NoScript}"/>
+            <ItemsControl ItemsSource="{Binding ScriptLines}">
               <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:CastRow">
-                  <Border Classes="tile" Padding="16" Margin="0,0,0,10">
-                    <Grid ColumnDefinitions="*,Auto">
-                      <TextBlock VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="18"/>
-                      <Button Grid.Column="1" Classes.active="{Binding Active}" Content="{Binding Action}" Command="{Binding Pick}"/>
-                    </Grid>
+                <DataTemplate x:DataType="vm:ScriptLine">
+                  <Border Classes="tile" Padding="14" Margin="0,0,0,8">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Key}" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Version}"/>
+                      </Grid>
+                      <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                      <TextBlock Classes="muted" Text="{Binding Direction}" TextWrapping="Wrap"/>
+                      <TextBlock Classes="muted" Text="{Binding Audio}" TextWrapping="Wrap"/>
+                    </StackPanel>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

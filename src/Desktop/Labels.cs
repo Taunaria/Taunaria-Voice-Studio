@@ -1,6 +1,6 @@
 namespace TVS.Desktop;
 
-public sealed record Labels(bool German)
+public sealed partial record Labels(bool German)
 {
     public string Projects => German ? "Projekte" : "Projects";
     public string Characters => German ? "Figuren" : "Characters";

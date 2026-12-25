@@ -13,7 +13,7 @@ using Xunit;
 
 namespace TVS.Tests;
 
-public sealed class DesktopTests
+public sealed partial class DesktopTests
 {
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
         .WithInterFont().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
@@ -49,15 +49,15 @@ public sealed class DesktopTests
                 var resume = window.GetVisualDescendants().OfType<Button>()
                     .Single(b => b.DataContext is Card { Name: "Nordlicht" });
                 Press(window, resume);
-                Assert.Equal("Characters", shell.Title);
+                Assert.Equal("Character library", shell.Title);
                 Assert.True(Assert.Single(shell.Cast).Active);
                 var script = window.GetVisualDescendants().OfType<Button>()
                     .Single(b => b.DataContext is LocaleRow { Tag: "EN" });
                 Press(window, script);
                 Click(window, shell.SwitchCommand, "de");
-                Assert.Equal("Figuren", shell.Title);
+                Assert.Equal("Figurenbibliothek", shell.Title);
                 Assert.Contains(shell.Languages, l => l.Active && l.Tag == "EN");
-                Capture(window, "Figuren", "cast");
+                Capture(window, "Figurenbibliothek", "cast");
             }
             finally { window.Close(); }
             var restored = new Shell(new Studio(new LocalStore(root.FullName)), new WaveReader(store), new AudioPlayer(new SdlOutput()));
@@ -124,7 +124,7 @@ public sealed class DesktopTests
 
     private static void Enter(Window window, string name)
     {
-        var box = window.GetVisualDescendants().OfType<TextBox>().Single(b => b.IsVisible);
+        var box = window.FindControl<TextBox>("NameEditor")!;
         box.Focus();
         window.KeyTextInput(name);
         Assert.Equal(name, box.Text);
@@ -157,7 +157,8 @@ public sealed class DesktopTests
         if (Environment.GetEnvironmentVariable("TVS_SCREENSHOTS") is { Length: > 0 } path)
         {
             Directory.CreateDirectory(path);
-            string issue = name.StartsWith("audio-") ? "1241" : "1239";
+            string issue = name.StartsWith("audio-") ? "1241" :
+                name.StartsWith("library-") || name.StartsWith("import-") ? "1240" : "1239";
             bitmap.Save(Path.Combine(path, $"TVS-{issue}-{name}.png"));
         }
     }

@@ -100,7 +100,45 @@ internal static class Schema
             UNIQUE(project_id,revision_id,take_no),
             FOREIGN KEY(project_id,revision_id) REFERENCES revisions(project_id,id),
             FOREIGN KEY(project_id,profile_version_id) REFERENCES profile_versions(project_id,id)
-            """)
+            """),
+
+        """
+        ALTER TABLE variants ADD COLUMN variant_key TEXT;
+        UPDATE variants AS v SET variant_key=CASE WHEN id=(
+            SELECT min(id) FROM variants WHERE project_id=v.project_id AND dialog_id=v.dialog_id
+        ) THEN 'default' ELSE id END;
+        CREATE UNIQUE INDEX variant_keys ON variants(project_id,dialog_id,variant_key);
+
+        CREATE TABLE character_details (
+            project_id TEXT NOT NULL,
+            character_id TEXT NOT NULL,
+            profile_id TEXT,
+            portrait BLOB CHECK(length(portrait) BETWEEN 1 AND 2097152),
+            PRIMARY KEY(project_id,character_id),
+            FOREIGN KEY(project_id,character_id) REFERENCES characters(project_id,id),
+            FOREIGN KEY(project_id,profile_id) REFERENCES voice_profiles(project_id,id)
+        ) STRICT;
+
+        CREATE TABLE wave_originals (
+            project_id TEXT NOT NULL REFERENCES projects(id),
+            sha256 TEXT NOT NULL CHECK(length(sha256)=64 AND sha256 NOT GLOB '*[^0-9A-F]*'),
+            sample_rate INTEGER NOT NULL CHECK(sample_rate BETWEEN 8000 AND 192000),
+            channels INTEGER NOT NULL CHECK(channels IN (1,2)),
+            bit_depth INTEGER NOT NULL CHECK(bit_depth IN (8,16,24,32)),
+            frames INTEGER NOT NULL CHECK(frames>0),
+            bytes INTEGER NOT NULL CHECK(bytes BETWEEN 44 AND 67108864),
+            PRIMARY KEY(project_id,sha256)
+        ) STRICT;
+
+        CREATE TABLE take_originals (
+            project_id TEXT NOT NULL,
+            take_id TEXT NOT NULL,
+            sha256 TEXT NOT NULL,
+            PRIMARY KEY(project_id,take_id),
+            FOREIGN KEY(project_id,take_id) REFERENCES takes(project_id,id),
+            FOREIGN KEY(project_id,sha256) REFERENCES wave_originals(project_id,sha256)
+        ) STRICT;
+        """
     ];
 
     internal static void Apply(SqliteConnection db, bool creating, params string[] versions)

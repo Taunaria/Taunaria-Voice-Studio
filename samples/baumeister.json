@@ -1,0 +1,58 @@
+[
+  {
+    "Key": "build.02.a",
+    "Language": "de",
+    "Text": "Wo ist mein Hammer? Ach, da!",
+    "Status": "original",
+    "Direction": "Hektisch suchen, kurze Pause, erleichtert aufatmen"
+  },
+  {
+    "Key": "build.02.a",
+    "Language": "en",
+    "Text": "Where’s my hammer? Oh, there it is!",
+    "Status": "working_translation",
+    "Direction": "Hektisch suchen, kurze Pause, erleichtert aufatmen"
+  },
+  {
+    "Key": "materials.03.a",
+    "Language": "de",
+    "Text": "Der Beutel hat ein Echo.",
+    "Status": "original",
+    "Direction": "Trocken in den leeren Beutel murmeln"
+  },
+  {
+    "Key": "materials.03.a",
+    "Language": "en",
+    "Text": "There’s an echo in my pouch.",
+    "Status": "working_translation",
+    "Direction": "Trocken in den leeren Beutel murmeln"
+  },
+  {
+    "Key": "thaw.04",
+    "Language": "de",
+    "Text": "Das Eis taut! Runter da!",
+    "Status": "original",
+    "Direction": "Sofort verständlich, keine Pointe"
+  },
+  {
+    "Key": "thaw.04",
+    "Language": "en",
+    "Text": "The ice is melting! Get off it!",
+    "Status": "working_translation",
+    "Direction": "Sofort verständlich, keine Pointe"
+  },
+  {
+    "Key": "victory.06.b",
+    "Language": "de",
+    "Text": "Ha! Und nur drei Schrauben übrig!",
+    "Status": "original",
+    "Direction": "Stolz, bei „drei“ kurz stutzen"
+  },
+  {
+    "Key": "victory.06.b",
+    "Language": "en",
+    "Text": "Ha! Only three screws left over!",
+    "Status": "working_translation",
+    "Direction": "Stolz, bei „drei“ kurz stutzen"
+  }
+]

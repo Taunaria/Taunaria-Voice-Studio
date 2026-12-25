@@ -31,6 +31,24 @@ public sealed class Studio(IProjectStore store)
     public Project AddCharacter(Guid project, string name) => store.AddCharacter(project, Validate(name));
     public Project Select(Guid project, Guid? character, Guid language) => store.Remember(project, character, language);
 
+    public (CharacterDetails Details, VoiceProfile[] Profiles) CharacterLibrary(Guid project, Guid character) =>
+        store.CharacterLibrary(project, character);
+    public void AssignProfile(Guid project, Guid character, Guid? profile) =>
+        store.AssignProfile(project, character, profile);
+    public void CreateAndAssignProfile(Guid project, Guid character, string name) =>
+        store.CreateAndAssignProfile(project, character, Validate(name));
+    public void SavePortrait(Guid project, Guid character, byte[]? portrait) =>
+        store.SavePortrait(project, character, portrait);
+    public ScriptLibrary ReadScripts(Guid project, bool verifyMedia = false, CancellationToken token = default) =>
+        store.ReadScripts(project, verifyMedia, token);
+    public ImportPreview PreviewImport(Guid project, Guid character, string path, CancellationToken token = default)
+    {
+        path = Path.GetFullPath(path);
+        var rows = Manifest.Read(path);
+        return store.PreviewImport(project, character, Path.GetDirectoryName(path)!, rows, token);
+    }
+    public void Import(ImportPreview preview, CancellationToken token = default) => store.Import(preview, token);
+
     private static string Validate(string name) =>
         name.Trim() is { Length: > 0 and <= 80 } clean && !clean.Any(char.IsControl)
             ? clean : throw new ArgumentException(nameof(name));

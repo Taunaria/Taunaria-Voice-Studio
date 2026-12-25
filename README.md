@@ -25,9 +25,48 @@ Ein Cross-Build ersetzt den Start auf dem jeweiligen Zielsystem nicht.
 4. App schließen und neu starten. **Projects** zeigt beide Einträge. **Resume** öffnet
    je Projekt die zuvor ausgewählte Figur und Sprachfassung. Die Oberfläche bleibt englisch.
 
-Der Katalog beginnt leer. Das grafische Motiv auf den Karten ist dekorativ.
-Dialoge sowie Prüfung und Export sind Navigationsziele für spätere Ausbaustufen.
-Import und Anbieterverbindungen sind hier noch nicht aktiv.
+## Figuren und Dialogimport
+
+Im leeren Katalog ein Projekt und eine Figur anlegen. In der Figurenbibliothek
+kannst du ein lokales PNG oder JPEG als Portrait übernehmen und ein Stimmprofil
+anlegen oder ein vorhandenes Profil zuweisen. Profile gelten nur im jeweiligen
+Projekt. Das Profil eines importierten Takes bleibt an dessen Revision gebunden.
+Die Sprachauswahl für die Dialogliste und die Sprache der Oberfläche sind unabhängig.
+
+Unter **Dialoge → CSV oder JSON wählen** zeigt die Vorschau das Zielprojekt, die
+gewählte Figur, die Fassungen und die Zuordnung lokaler WAV-Dateien. Erst
+**Importieren** speichert. **Abbrechen** verwirft die Vorschau oder bricht einen
+laufenden Import bis zum Datenbank-Commit ab. Fehler in einer Zeile sperren den
+gesamten Import.
+
+Die frei importierbare Beispieldatei [baumeister.json](samples/baumeister.json)
+enthält vier Schlüssel aus CTF-Dokument #327, je einmal auf Deutsch und Englisch.
+Lege z. B. das Projekt **Grimbel Tower Defence** und die Figur **Baumeister** an
+und wähle anschließend die Datei. Die englischen Fassungen sind
+Arbeitsübersetzungen. Die App startet ohne Demodaten.
+
+CSV verwendet UTF-8, Kommas und die Kopfzeile
+`Key,Language,Text,Status,Variant,Direction,Wav`. Felder mit Kommas, Anführungszeichen
+oder Zeilenumbrüchen werden nach CSV-Regeln gequotet. JSON verwendet ein Array
+mit Objekten und denselben Feldnamen. `Variant`, `Direction` und `Wav` sind
+optional. Ohne Variante gilt `default`. Für `Language` nutze Kürzel wie `de`,
+`en` oder `en-gb`. Zulässige Statuswerte sind `original`, `working_translation`,
+`draft` und `reviewed`. Ein Spielschlüssel gehört innerhalb eines Projekts
+zu genau einer Figur. Andere Projekte dürfen dieselben Schlüssel und Figurennamen
+verwenden. Pro Datei sind bis zu 500 Zeilen und 2 MiB Text möglich.
+
+`Wav` ist ein relativer Pfad unter dem Ordner der Vorlage, zum Beispiel
+`clips/hammer.wav`. Der Import prüft PCM-Format und Metadaten, kopiert die
+Originalbytes unverändert in den privaten Projektordner und verwaltet sie per
+SHA-256. Identische Daten erzeugen beim erneuten Import keine weiteren Einträge.
+Eine Änderung an Wortlaut, Status oder Regie legt eine neue Textrevision an.
+Vorherige Revisionen und deren Takes bleiben in der Dialogliste sichtbar.
+
+**Originale prüfen** liest die gespeicherten WAVs erneut und vergleicht Hash und
+Metadaten. Fehlende oder beschädigte Originale erscheinen beim zugehörigen Take.
+Nach einem Prozessabbruch oder unklarem Datenbank-Commit können Dateien ohne
+Katalogeintrag im Ordner `originals/` liegen. Die Dialogansicht meldet sie. Prüfe
+sie vor einem Entfernen. Anbieterzugriffe sowie Prüfung und Export folgen separat.
 
 ## Lokale Hörprobe
 

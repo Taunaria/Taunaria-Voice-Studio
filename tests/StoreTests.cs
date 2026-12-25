@@ -81,7 +81,7 @@ public sealed class StoreTests : IDisposable
             revision = Guid.NewGuid(), take = Guid.NewGuid();
         Sql(db, $"""
             INSERT INTO dialogs VALUES('{dialog}','{p.Id}','{p.LastCharacter}','game.dialog.1');
-            INSERT INTO variants VALUES('{variant}','{p.Id}','{dialog}');
+            INSERT INTO variants(id,project_id,dialog_id) VALUES('{variant}','{p.Id}','{dialog}');
             INSERT INTO translations VALUES('{translation}','{p.Id}','{variant}','{p.LastLanguage}');
             INSERT INTO revisions VALUES('{revision}','{p.Id}','{translation}',1,'Text','draft','');
             INSERT INTO takes VALUES('{take}','{p.Id}','{revision}',NULL,'local',NULL,NULL,1,'2026-01-01T00:00:00Z','session');
@@ -92,10 +92,10 @@ public sealed class StoreTests : IDisposable
             Reject(db, $"UPDATE {table} SET id='{Guid.NewGuid()}'");
         Reject(db, "UPDATE revisions SET text='changed'");
         Reject(db, "DELETE FROM revisions");
-        Reject(db, $"INSERT INTO variants VALUES('bad','{p.Id}','{dialog}')");
-        Reject(db, $"INSERT INTO variants VALUES('{Guid.Empty}','{p.Id}','{dialog}')");
-        Reject(db, $"INSERT INTO variants VALUES('{variant}','{p.Id}','{dialog}')");
-        Reject(db, $"INSERT INTO variants VALUES('{Guid.NewGuid()}','{p.Id}','{Guid.NewGuid()}')");
+        Reject(db, $"INSERT INTO variants(id,project_id,dialog_id) VALUES('bad','{p.Id}','{dialog}')");
+        Reject(db, $"INSERT INTO variants(id,project_id,dialog_id) VALUES('{Guid.Empty}','{p.Id}','{dialog}')");
+        Reject(db, $"INSERT INTO variants(id,project_id,dialog_id) VALUES('{variant}','{p.Id}','{dialog}')");
+        Reject(db, $"INSERT INTO variants(id,project_id,dialog_id) VALUES('{Guid.NewGuid()}','{p.Id}','{Guid.NewGuid()}')");
         Reject(db, $"INSERT INTO languages VALUES('{Guid.NewGuid()}','{p.Id}','DE')");
         Reject(db, $"INSERT INTO projects(id,name) VALUES('{Guid.NewGuid()}','Other')");
         Assert.Equal(take.ToString(), Sql(db, "SELECT id FROM takes"));
@@ -120,7 +120,7 @@ public sealed class StoreTests : IDisposable
         }
         Schema.Apply(db, false, Schema.Versions);
         Schema.Apply(db, false, Schema.Versions);
-        Assert.Equal(2L, Sql(db, "PRAGMA user_version"));
+        Assert.Equal((long)Schema.Versions.Length, Sql(db, "PRAGMA user_version"));
         Assert.Equal(2, Directory.GetFiles(root, "*.bak").Length);
         Assert.Equal("Keep", Sql(db, "SELECT name FROM projects"));
     }

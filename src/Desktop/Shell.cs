@@ -50,13 +50,13 @@ public sealed partial class Shell : ObservableObject
     public string Header => current?.Name ?? Text.Projects;
     public string Title => page switch
     {
-        "characters" => Text.Characters, "settings" => Text.Settings, "dialogs" => Text.Dialogs,
+        "characters" => Text.Library, "settings" => Text.Settings, "dialogs" => Text.Dialogs,
         "voices" => Text.Voices, "review" => Text.Review, _ => Text.Projects
     };
     public string AddLabel => InCatalog ? Text.NewProject : Text.NewCharacter;
     public string Placeholder => InCatalog ? Text.Name : Text.CharacterName;
     public bool CanAdd => (InCatalog || InCast) && !Editing;
-    public bool Other => !InCatalog && !InCast && !InVoices;
+    public bool Other => !InCatalog && !InCast && !InVoices && !InDialogs;
     public AudioPreview? Preview { get; private set; }
     public string Explanation => InSettings ? Text.Hint : Text.Later;
     public string Warning => failed ? Text.Error : InCatalog && unavailable.Length > 0
@@ -68,8 +68,10 @@ public sealed partial class Shell : ObservableObject
         string.Join(" / ", p.Languages.Select(l => l.Tag.ToUpperInvariant())), Text.Resume,
         new RelayCommand(() => Run(() => Open(studio.Resume(p.Id))))));
 
-    public IEnumerable<CastRow> Cast => current?.Characters.Select(c =>
-        new CastRow(c.Name, c.Id == current.LastCharacter ? Text.Selected : Text.Select,
+    public IEnumerable<CastRow> Cast => current?.Characters
+        .Where(c => c.Name.Contains(CastSearch, StringComparison.CurrentCultureIgnoreCase))
+        .Select(c => new CastRow(current.Characters.Count(other => other.Name == c.Name) > 1
+                ? $"{c.Name} · {c.Id.ToString()[..8]}" : c.Name, c.Id == current.LastCharacter ? Text.Selected : Text.Select,
             c.Id == current.LastCharacter, new RelayCommand(() => Select(c.Id, current.LastLanguage!.Value)))) ?? [];
 
     public IEnumerable<LocaleRow> Languages => current?.Languages.Select(l =>
@@ -77,24 +79,34 @@ public sealed partial class Shell : ObservableObject
             new RelayCommand(() => Select(current.LastCharacter, l.Id)))) ?? [];
 
     private void Select(Guid? character, Guid language) =>
-        Run(() => current = studio.Select(current!.Id, character, language));
+        Run(() =>
+        {
+            bool changedCharacter = character != current!.LastCharacter;
+            current = studio.Select(current.Id, character, language);
+            if (changedCharacter) ReloadLibrary();
+        });
 
     private void Browse()
     {
         (projects, unavailable) = studio.Browse();
         page = "projects";
         current = null;
+        CastSearch = "";
+        ReloadLibrary();
     }
 
     private void Open(Project project)
     {
         current = project;
         page = "characters";
+        CastSearch = "";
+        ReloadLibrary();
     }
 
     [RelayCommand]
     private void Navigate(string target) => Run(() =>
     {
+        if (ImportBusy) return;
         if (target != "voices")
         {
             Preview?.Stop();
@@ -103,6 +115,8 @@ public sealed partial class Shell : ObservableObject
         if (target == "projects") Browse();
         else if (HasProject || target == "settings") page = target;
         if (InVoices) Preview ??= new AudioPreview(current!.Id, reader, player, Text);
+        if (!InDialogs) ClearImport();
+        if (InDialogs && current is not null) scriptLibrary = studio.ReadScripts(current.Id);
         Cancel();
     });
 
@@ -112,6 +126,7 @@ public sealed partial class Shell : ObservableObject
         studio.UiLanguage = language;
         Text = new(language == "de");
         Preview?.Translate(Text);
+        RefreshProfileMenu();
     });
 
     [RelayCommand]

@@ -91,7 +91,15 @@ public sealed partial class LocalStore : IProjectStore, IAudioAnalysisCache
 
     private string Folder(Guid id) => Path.Combine(root, id.ToString());
 
-    private static Project Access(string folder, Guid id, bool create, Action<SqliteConnection>? change)
+    private static Project Access(string folder, Guid id, bool create, Action<SqliteConnection>? change) =>
+        Access(folder, id, create, change is not null, (db, _) =>
+        {
+            change?.Invoke(db);
+            return Read(db, id);
+        });
+
+    private static T Access<T>(string folder, Guid id, bool create, bool write,
+        Func<SqliteConnection, SqliteTransaction, T> operation)
     {
         try
         {
@@ -100,11 +108,12 @@ public sealed partial class LocalStore : IProjectStore, IAudioAnalysisCache
                 FileAccess.ReadWrite, FileShare.None);
             using var db = Schema.Open(Path.Combine(folder, "studio.sqlite"), create);
             Schema.Apply(db, create, Schema.Versions);
-            using var transaction = db.BeginTransaction(deferred: change is null);
-            change?.Invoke(db);
-            var project = Read(db, id);
+            using var transaction = db.BeginTransaction(deferred: !write);
+            if (!create && Scalar(db, "SELECT id FROM projects WHERE id=$p", ("$p", id)) is null)
+                throw new InvalidDataException("Project identity mismatch.");
+            var result = operation(db, transaction);
             transaction.Commit();
-            return project;
+            return result;
         }
         catch (Exception ex) when (ex is SqliteException or FormatException or InvalidCastException)
         {
@@ -112,13 +121,25 @@ public sealed partial class LocalStore : IProjectStore, IAudioAnalysisCache
         }
     }
 
-    private static void Execute(SqliteConnection db, string sql, params (string Name, object? Value)[] values)
+    private static SqliteCommand Command(SqliteConnection db, string sql, params (string Name, object? Value)[] values)
     {
-        using var command = db.CreateCommand();
+        var command = db.CreateCommand();
         command.CommandText = sql;
         foreach (var (name, value) in values)
             command.Parameters.AddWithValue(name, value is Guid guid ? guid.ToString() : value ?? DBNull.Value);
+        return command;
+    }
+
+    private static void Execute(SqliteConnection db, string sql, params (string Name, object? Value)[] values)
+    {
+        using var command = Command(db, sql, values);
         command.ExecuteNonQuery();
+    }
+
+    private static object? Scalar(SqliteConnection db, string sql, params (string Name, object? Value)[] values)
+    {
+        using var command = Command(db, sql, values);
+        return command.ExecuteScalar();
     }
 
     private static Project Read(SqliteConnection db, Guid id)
