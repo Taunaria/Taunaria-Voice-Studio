@@ -41,6 +41,7 @@ public sealed partial class Shell
 
     private void OpenComparison()
     {
+        if (!TryCloseEditor()) return;
         CloseComparison();
         if (!CanCompare || current is not { LastCharacter: Guid character, LastLanguage: Guid language }) return;
         ClearImport();

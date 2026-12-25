@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TVS.Desktop"
+             x:Class="TVS.Desktop.DialogEditorView"
+             x:DataType="vm:DialogEditor">
+  <StackPanel Spacing="12">
+    <TextBlock Text="{Binding Text.EditorTitle}" FontSize="26" FontWeight="SemiBold"/>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+      <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Version}"/>
+    </Grid>
+    <TextBlock Text="{Binding Text.EditorApproval}" Foreground="#FFB892" IsVisible="{Binding RequiresApproval}"/>
+    <StackPanel Spacing="4">
+      <TextBlock Text="{Binding Text.EditorScript}" FontWeight="SemiBold"/>
+      <TextBox Name="DialogScript" Text="{Binding Script}" CaretIndex="{Binding Caret, Mode=OneWayToSource}"
+               AutomationProperties.Name="{Binding Text.EditorScript}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="76"/>
+    </StackPanel>
+    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Text.EditorEmotion}"/>
+        <TextBox Text="{Binding Emotion}" AutomationProperties.Name="{Binding Text.EditorEmotion}" MaxLength="120"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="4">
+        <TextBlock Text="{Binding Text.EditorEmphasis}"/>
+        <TextBox Text="{Binding Emphasis}" AutomationProperties.Name="{Binding Text.EditorEmphasis}" MaxLength="120"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Spacing="4">
+        <TextBlock Text="{Binding Text.EditorTempo}"/>
+        <TextBox Text="{Binding Tempo}" AutomationProperties.Name="{Binding Text.EditorTempo}" MaxLength="3"/>
+      </StackPanel>
+    </Grid>
+    <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="8">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Text.EditorPauseAfter}"/>
+        <TextBox Text="{Binding PauseAfter}" AutomationProperties.Name="{Binding Text.EditorPauseAfter}" MaxLength="4"/>
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Text.EditorPauseMs}"/>
+        <TextBox Text="{Binding PauseMilliseconds}" AutomationProperties.Name="{Binding Text.EditorPauseMs}" MaxLength="4"/>
+      </StackPanel>
+      <Button VerticalAlignment="Bottom" Content="{Binding Text.EditorSetPause}" Command="{Binding SetPauseCommand}"/>
+    </WrapPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Text="{Binding Text.EditorNotes}" FontWeight="SemiBold"/>
+      <TextBox Text="{Binding Notes}" AutomationProperties.Name="{Binding Text.EditorNotes}"
+               AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54"/>
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Text="{Binding Text.EditorLexicon}" FontWeight="SemiBold"/>
+      <TextBlock Text="{Binding Text.EditorLexiconHint}" Classes="muted" TextWrapping="Wrap"/>
+      <TextBox Text="{Binding LexiconText}" AutomationProperties.Name="{Binding Text.EditorLexicon}"
+               AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54"/>
+    </StackPanel>
+    <StackPanel Spacing="4">
+      <TextBlock Text="{Binding Text.EditorModel}"/>
+      <TextBox Text="{Binding ModelId}" AutomationProperties.Name="{Binding Text.EditorModel}" MaxLength="120"
+               PlaceholderText="eleven_multilingual_v2"/>
+      <TextBlock Text="{Binding Text.EditorModelHint}" Classes="muted" TextWrapping="Wrap"/>
+    </StackPanel>
+    <TextBlock Text="{Binding Goals}" IsVisible="{Binding HasGoals}" Foreground="#FFB892" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding Text.EditorPreviewHint}" Classes="muted" TextWrapping="Wrap"/>
+    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+      <Button Content="{Binding Text.EditorPreview}" Command="{Binding PlayCommand}" IsEnabled="{Binding CanPreview}"/>
+      <Button Content="{Binding Text.EditorStop}" Command="{Binding StopCommand}" IsEnabled="{Binding Playing}"/>
+      <Button Classes="primary" Content="{Binding Text.EditorSave}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanPreview}"/>
+      <Button Content="{Binding Text.EditorDiscard}" Command="{Binding DiscardCommand}"/>
+    </WrapPanel>
+    <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"/>
+    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+      <ComboBox ItemsSource="{Binding History}" SelectedItem="{Binding SelectedHistory}"
+                PlaceholderText="{Binding Text.EditorHistory}" AutomationProperties.Name="{Binding Text.EditorHistory}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:EditorHistoryItem"><TextBlock Text="{Binding Label}"/></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button Content="{Binding Text.EditorRestore}" Command="{Binding RestoreCommand}" IsEnabled="{Binding CanRestore}"/>
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

@@ -285,7 +285,11 @@
               </Border>
             </Grid>
           </StackPanel>
-          <StackPanel IsVisible="{Binding InDialogs}" Spacing="14" Margin="0,0,16,0">
+          <StackPanel IsVisible="{Binding ShowDialogEditor}" Spacing="14" Margin="0,0,16,0">
+            <Button Content="{Binding Text.EditorClose}" Command="{Binding CloseEditorCommand}"/>
+            <vm:DialogEditorView DataContext="{Binding Editor}"/>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowDialogLibrary}" Spacing="14" Margin="0,0,16,0">
             <TextBlock Text="{Binding CharacterName}" FontSize="20" FontWeight="SemiBold"/>
             <TextBlock Classes="muted" Text="{Binding Text.SelectCharacter}" IsVisible="{Binding !HasCharacter}"/>
             <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
@@ -356,6 +360,9 @@
                       <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
                       <TextBlock Classes="muted" Text="{Binding Direction}" TextWrapping="Wrap"/>
                       <TextBlock Classes="muted" Text="{Binding Audio}" TextWrapping="Wrap"/>
+                      <Button Content="{Binding EditLabel}"
+                              IsVisible="{Binding CanEdit}" Command="{Binding Edit}"
+                              AutomationProperties.Name="{Binding EditName}"/>
                     </StackPanel>
                   </Border>
                 </DataTemplate>

@@ -51,6 +51,18 @@ public sealed class Studio(IProjectStore store)
     }
     public void Import(ImportPreview preview, CancellationToken token = default) => store.Import(preview, token);
 
+    public DialogEditorState ReadDialog(Guid project, Guid character, ScriptKey key) =>
+        store.ReadDialog(project, character, key);
+    public DialogEditorState SaveDialog(Guid project, Guid character, ScriptKey key, Guid? expectedRevision,
+        int expectedLexicon, DialogDraft draft)
+    {
+        DialogEditing.Validate(draft);
+        return store.SaveDialog(project, character, key, expectedRevision, expectedLexicon, draft);
+    }
+
+    public DialogEditorState RestoreDialog(Guid project, Guid character, ScriptKey key, Guid expectedRevision, Guid restore) =>
+        store.RestoreDialog(project, character, key, expectedRevision, restore);
+
     public PairHistory[] History(Guid project, Guid character, Guid language) =>
         store.History(project, character, language);
     public ListeningSession OpenPair(Guid project, TakePair pair) =>

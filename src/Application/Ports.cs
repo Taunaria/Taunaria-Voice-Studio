@@ -21,6 +21,10 @@ public interface IAudioAnalysisCache
 
 public interface IProjectStore : ICostBook
 {
+    DialogEditorState ReadDialog(Guid project, Guid character, ScriptKey key);
+    DialogEditorState SaveDialog(Guid project, Guid character, ScriptKey key, Guid? expectedRevision,
+        int expectedLexicon, DialogDraft draft);
+    DialogEditorState RestoreDialog(Guid project, Guid character, ScriptKey key, Guid expectedRevision, Guid restore);
     PairHistory[] History(Guid project, Guid character, Guid language);
     ListeningSession OpenPair(Guid project, TakePair pair, bool reverse);
     ListeningSession ChangeReview(Guid project, Guid session, int version, ReviewChange change);

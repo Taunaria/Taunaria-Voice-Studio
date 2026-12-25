@@ -149,7 +149,42 @@ internal static class Schema
             UNIQUE(project_id,revision_id,first_take,second_take),
             FOREIGN KEY(project_id,revision_id,first_take) REFERENCES takes(project_id,revision_id,take_no),
             FOREIGN KEY(project_id,revision_id,second_take) REFERENCES takes(project_id,revision_id,take_no)
-            """)
+            """),
+
+        """
+        CREATE TABLE pronunciation_versions (
+            project_id TEXT NOT NULL,
+            language_id TEXT NOT NULL,
+            version INTEGER NOT NULL CHECK(version>0),
+            entries TEXT NOT NULL CHECK(json_valid(entries)),
+            PRIMARY KEY(project_id,language_id,version),
+            FOREIGN KEY(project_id,language_id) REFERENCES languages(project_id,id)
+        ) STRICT;
+
+        CREATE TABLE direction_details (
+            project_id TEXT NOT NULL,
+            revision_id TEXT NOT NULL,
+            details TEXT NOT NULL CHECK(json_valid(details)),
+            PRIMARY KEY(project_id,revision_id),
+            FOREIGN KEY(project_id,revision_id) REFERENCES revisions(project_id,id)
+        ) STRICT;
+
+        CREATE TABLE editor_revisions (
+            project_id TEXT NOT NULL,
+            revision_id TEXT NOT NULL,
+            text_id TEXT NOT NULL,
+            direction_id TEXT NOT NULL,
+            language_id TEXT NOT NULL,
+            lexicon_version INTEGER,
+            PRIMARY KEY(project_id,revision_id),
+            FOREIGN KEY(project_id,revision_id) REFERENCES revisions(project_id,id),
+            FOREIGN KEY(project_id,text_id) REFERENCES revisions(project_id,id),
+            FOREIGN KEY(project_id,direction_id) REFERENCES direction_details(project_id,revision_id),
+            FOREIGN KEY(project_id,language_id) REFERENCES languages(project_id,id),
+            FOREIGN KEY(project_id,language_id,lexicon_version)
+                REFERENCES pronunciation_versions(project_id,language_id,version)
+        ) STRICT;
+        """
     ];
 
     internal static void Apply(SqliteConnection db, bool creating, params string[] versions)

@@ -24,11 +24,14 @@ public sealed partial class Shell : ObservableObject
     [ObservableProperty] private string draft = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanAdd))] private bool editing;
 
-    public Shell(Studio studio, WaveReader reader, IAudioPlayer player)
+    public Shell(Studio studio, WaveReader reader, IAudioPlayer player, ILocalSpeech? dialogSpeech = null,
+        IModelDirectionCapabilities? dialogCapabilities = null)
     {
         this.studio = studio;
         this.reader = reader;
         this.player = player;
+        this.dialogSpeech = dialogSpeech ?? new SystemSpeech();
+        this.dialogCapabilities = dialogCapabilities ?? new TVS.ElevenLabs.ElevenLabsDirectionCapabilities();
         Run(() =>
         {
             Text = new(studio.UiLanguage == "de");
@@ -83,6 +86,7 @@ public sealed partial class Shell : ObservableObject
     private void Select(Guid? character, Guid language) =>
         Run(() =>
         {
+            if (!TryCloseEditor()) return;
             bool changedCharacter = character != current!.LastCharacter;
             current = studio.Select(current.Id, character, language);
             if (changedCharacter) ReloadLibrary();
@@ -109,7 +113,7 @@ public sealed partial class Shell : ObservableObject
     [RelayCommand]
     private void Navigate(string target) => Run(() =>
     {
-        if (ImportBusy) return;
+        if (ImportBusy || !TryCloseEditor()) return;
         CloseComparison();
         if (target != "voices")
         {
@@ -138,6 +142,7 @@ public sealed partial class Shell : ObservableObject
         Costs?.Translate(German);
         Preview?.Translate(Text);
         Listening?.Translate(Text);
+        Editor?.Translate(Text);
         RefreshProfileMenu();
     });
 

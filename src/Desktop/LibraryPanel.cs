@@ -11,7 +11,12 @@ namespace TVS.Desktop;
 
 public sealed record ProfileOption(Guid? Id, string Name);
 public sealed record LanguageSummary(string Language, int Count, string Status);
-public sealed record ScriptLine(string Key, string Text, string Version, string Direction, string Audio);
+public sealed record ScriptLine(string Key, string Text, string Version, string Direction, string Audio,
+    IRelayCommand? Edit, string EditLabel)
+{
+    public bool CanEdit => Edit is not null;
+    public string EditName => $"{EditLabel} · {Key}";
+}
 public sealed record ImportLine(string Key, string Text, string Action, string Audio, string Problem)
 {
     public bool HasProblem => Problem.Length > 0;
@@ -45,7 +50,7 @@ public sealed partial class Shell
     public bool HasVersions => CharacterScripts.Any();
     public bool HasPortrait => Portrait is not null;
     public bool CanCommitImport => !ImportBusy && importPreview?.CanCommit == true;
-    public bool CanOpenImport => HasCharacter && !ImportBusy;
+    public bool CanOpenImport => HasCharacter && !ImportBusy && Editor is null;
     public bool HasImport => importPreview is not null && !ImportBusy;
     public bool HasScripts => ScriptLines.Any();
     private string ImportFile { get; set; } = "";
@@ -80,11 +85,14 @@ public sealed partial class Shell
         {
             if (Comparing) return [];
             string? language = current?.Languages.FirstOrDefault(l => l.Id == current.LastLanguage)?.Tag;
+            var seen = new HashSet<ScriptKey>();
             return CharacterScripts.Where(row => string.Equals(row.Key.Language, language, StringComparison.OrdinalIgnoreCase))
                 .Select(row => new ScriptLine(KeyLabel(row.Key), row.Revision.Text,
                     $"v{row.Revision.Number} · {Text.ScriptStatus(row.Revision.Status)}", row.Revision.Direction,
                     row.Takes.Length == 0 ? Text.NoRecording : string.Join(" · ", row.Takes.Select(t =>
-                        $"Take {t.Number} · {Text.Media(t.State)} · {WaveLabel(t.Metadata)}"))));
+                        $"Take {t.Number} · {Text.Media(t.State)} · {WaveLabel(t.Metadata)}")),
+                    CanEditDialogs && seen.Add(row.Key) ? EditDialogAction(row.Key) : null, Text.EditDialog))
+                .Concat(MissingDialogLines).ToArray();
         }
     }
 
@@ -274,6 +282,7 @@ public sealed partial class Shell
 
     internal void CloseLibrary()
     {
+        Editor?.Stop();
         CloseComparison();
         importCancellation?.Cancel();
         Portrait?.Dispose();

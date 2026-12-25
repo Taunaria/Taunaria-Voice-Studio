@@ -125,7 +125,21 @@ public sealed partial class LocalStore
     private static Guid SaveRevision(SqliteConnection db, Guid project, Guid character, ImportRow row)
     {
         if (row.Text == ImportText.Unchanged) return row.RevisionId!.Value;
-        var key = row.Source.Key;
+        var source = row.Source;
+        var prior = row.RevisionId is { } id ? ReadDialogRevision(db, project, id) : null;
+        var direction = prior is null ? new Direction(source.Direction) : prior.Direction with { Notes = source.Direction };
+        if (prior?.Script.Text != source.Text)
+            direction = direction with { Emphasis = "", PauseAfter = 0, PauseMilliseconds = 0 };
+        var snapshot = AppendScriptSnapshot(db, project, character, source);
+        var language = DialogLanguage(db, project, source.Key.Language);
+        var lexicon = ReadLexicon(db, project, language);
+        RecordDialogParts(db, project, snapshot, language, source, direction, lexicon.Version, prior);
+        return snapshot;
+    }
+
+    private static Guid AppendScriptSnapshot(SqliteConnection db, Guid project, Guid character, ManifestRow source)
+    {
+        var key = source.Key;
         var id = Guid.NewGuid();
         Execute(db, """
             INSERT INTO dialogs(id,project_id,character_id,game_key) VALUES($d,$p,$c,$k)
@@ -151,7 +165,7 @@ public sealed partial class LocalStore
             """, ("$id", id), ("$p", project), ("$c", character), ("$k", key.GameKey),
             ("$v", key.Variant), ("$l", key.Language), ("$d", Guid.NewGuid()), ("$lang", Guid.NewGuid()),
             ("$variant", Guid.NewGuid()), ("$translation", Guid.NewGuid()),
-            ("$text", row.Source.Text), ("$status", row.Source.Status), ("$direction", row.Source.Direction));
+            ("$text", source.Text), ("$status", source.Status), ("$direction", source.Direction));
         return id;
     }
 
