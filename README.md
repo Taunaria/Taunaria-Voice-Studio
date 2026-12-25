@@ -102,6 +102,38 @@ Nach einem Prozessabbruch oder unklarem Datenbank-Commit können Dateien ohne
 Katalogeintrag im Ordner `originals/` liegen. Die Dialogansicht meldet sie. Prüfe
 sie vor einem Entfernen. Anbieterzugriffe sowie Prüfung und Export folgen separat.
 
+## Blinder Hörvergleich
+
+Importiere zwei unterschiedliche WAVs in zwei Durchgängen mit demselben
+Schlüssel, derselben Figur, Variante, Sprache und unveränderten Textdaten
+(einschließlich Status und Regie). **Dialoge** öffnet vorhandene Paare direkt.
+Nach dem Import **Blindvergleich** wählen. **Import & Originale** verlässt
+den Blindvergleich und zeigt die ungeschützten Katalogdaten. Für einen
+unvorbereiteten Hörtest sollte eine andere Person den Import übernehmen.
+
+Innerhalb jeder Revision bilden die Originale 1 und 2, 3 und 4 usw. jeweils
+ein Paar. Ein einzelner Take wartet auf den nächsten Import. Jede Paarung
+erhält einmalig zufällig die Plätze 1 und 2. Die Suche findet Paarnummern
+und bereits aufgedeckte Zeilen. Der **Hörmodus** blendet die Liste aus.
+Mit Tab und Umschalt+Tab zwischen Feldern wechseln, mit Eingabe aktivieren.
+
+- Beide Aufnahmen einzeln abspielen. Der gemeinsame Pegelabgleich läuft
+  automatisch, bei nicht messbaren Clips zeigt das Studio den Originalpegel an.
+  Der Import unterscheidet keine Warnkategorie. Daher gilt der Ersthörschutz
+  für alle Paare. Die verstandene Handlung frei eingeben und **Verstanden**
+  wählen oder **Unverständlich** drücken. Diese Antwort ist endgültig.
+  Ein Stopp oder Neustart nach Beginn erlaubt kein zweites Ersthören.
+  Scheitert bereits das Öffnen des Geräts, kann der Start wiederholt werden.
+- Nach beiden Antworten erscheinen Wortlaut und Regie. Erneutes Abspielen
+  ist jetzt möglich. Je Take alle fünf Kriterien mit 1 bis 5 bewerten.
+  **Unverständlich** sperrt den Take als Favoriten. Sind beide gesperrt,
+  ist nur ein Abschluss ohne Favorit möglich.
+- **Abschließen & auflösen** fixiert das Urteil und zeigt Originalnummer,
+  Herkunft und das beim Import zugewiesene Profil. Die Auswahl ist keine
+  Exportfreigabe. Antworten und Bewertungen bleiben im lokalen Projekt.
+  Zur Wiederaufnahme dasselbe Projekt, dieselbe Figur und Sprachfassung
+  unter **Dialoge** öffnen. Das zuletzt gewählte Paar wird wiederhergestellt.
+
 ## Lokale Hörprobe
 
 Im **Stimmstudio** über **WAV wählen** eine oder zwei lokale Aufnahmen öffnen.

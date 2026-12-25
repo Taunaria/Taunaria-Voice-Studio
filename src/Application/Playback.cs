@@ -36,7 +36,11 @@ public sealed class Playback
     }
 }
 
-public sealed class AudioDeviceException(string message, Exception? inner = null) : IOException(message, inner);
+public sealed class AudioDeviceException(string message, Exception? inner = null, bool beforeOutput = false)
+    : IOException(message, inner)
+{
+    public bool BeforeOutput { get; } = beforeOutput;
+}
 
 public sealed class AudioPlayer(IAudioOutput output) : IAudioPlayer
 {

@@ -21,6 +21,11 @@ public interface IAudioAnalysisCache
 
 public interface IProjectStore
 {
+    PairHistory[] History(Guid project, Guid character, Guid language);
+    ListeningSession OpenPair(Guid project, TakePair pair, bool reverse);
+    ListeningSession ChangeReview(Guid project, Guid session, int version, ReviewChange change);
+    TakeSource[] Reveal(Guid project, Guid session);
+    Stream OpenOriginal(Guid project, string hash);
     string? UiLanguage { get; set; }
     IEnumerable<Guid> ProjectIds();
     Project Load(Guid id);

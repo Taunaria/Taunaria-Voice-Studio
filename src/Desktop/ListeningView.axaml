@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TVS.Desktop" x:Class="TVS.Desktop.ListeningView" x:DataType="vm:ListeningPanel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Score" x:DataType="vm:ScoreButton">
+      <Grid>
+        <TextBlock Text="{Binding Number}" IsVisible="{Binding ShowResult}" FontWeight="Bold"
+                   AutomationProperties.Name="{Binding Name}" HorizontalAlignment="Center"/>
+        <Button Content="{Binding Number}" AutomationProperties.Name="{Binding Name}"
+              Classes.active="{Binding Selected}" IsVisible="{Binding Editable}" Width="29" Height="29" Padding="0"
+              HorizontalContentAlignment="Center" Command="{Binding Set}"/>
+      </Grid>
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="Scale"><StackPanel Orientation="Horizontal" Spacing="2"/></ItemsPanelTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Border.focus">
+      <Setter Property="Background" Value="#211D1B"/>
+      <Setter Property="BorderBrush" Value="#886841"/>
+    </Style>
+    <Style Selector="Border.focus Button.primary">
+      <Setter Property="Background" Value="#FFBF60"/>
+    </Style>
+    <Style Selector="Border.focus Button.active">
+      <Setter Property="Background" Value="#734816"/>
+      <Setter Property="BorderBrush" Value="#FFBF60"/>
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*" RowSpacing="10" Margin="0,10,0,0">
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+      <TextBlock FontSize="23" FontWeight="Bold" Text="{Binding Text.Compare}" VerticalAlignment="Center"/>
+      <Button Grid.Column="1" Content="{Binding Text.FocusMode}" IsVisible="{Binding !Focus}" Command="{Binding ToggleFocusCommand}"/>
+      <Button Grid.Column="2" Content="{Binding Text.ListMode}" IsVisible="{Binding Focus}" Command="{Binding ToggleFocusCommand}"/>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+      <Grid IsVisible="{Binding !Focus}" RowDefinitions="Auto,*" Width="182" Margin="0,0,10,0" RowSpacing="8">
+        <TextBox Text="{Binding Search}" PlaceholderText="{Binding Text.SearchPairs}" AutomationProperties.Name="{Binding Text.SearchPairs}"/>
+        <ScrollViewer Grid.Row="1">
+          <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PairRow">
+                <Button Classes.active="{Binding Active}" Command="{Binding Select}" Margin="0,0,0,6"
+                        Padding="10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                    <TextBlock Classes="muted" FontSize="13" Text="{Binding Detail}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+      <Border Grid.Column="1" Classes="tile" Classes.focus="{Binding Focus}">
+        <ScrollViewer>
+          <StackPanel Margin="12,10" Spacing="8">
+            <TextBlock Classes="muted" Text="{Binding Key}" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+            <TextBlock Text="{Binding Heading}" TextAlignment="Center" TextWrapping="Wrap" FontSize="23" FontWeight="Bold"/>
+            <TextBlock Classes="muted" Text="{Binding Direction}" TextAlignment="Center" TextWrapping="Wrap"/>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <Border Grid.Column="0" Background="#0A1B28" CornerRadius="8" Padding="10">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Take 1" FontWeight="SemiBold" FontSize="17"/>
+                    <TextBlock Grid.Column="1" Classes="muted" Text="{Binding FirstLength}"/>
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Button Command="{Binding PlayCommand}" CommandParameter="1" IsEnabled="{Binding CanPlayFirst}"
+                            Classes="primary" Padding="10,8" Content="{Binding Text.Play}"
+                            AutomationProperties.Name="{Binding Text.Play, StringFormat='{}{0} · Take 1'}"/>
+                    <vm:Waveform Grid.Column="1" Height="34" Recording="{Binding First}"/>
+                  </Grid>
+                  <TextBlock Text="{Binding FirstAnswer}" TextWrapping="Wrap" IsVisible="{Binding Ready}" FontSize="13"/>
+                  <Button Command="{Binding PickFavoriteCommand}" CommandParameter="1" Classes.active="{Binding FirstChosen}"
+                          IsEnabled="{Binding CanPreferFirst}" IsVisible="{Binding Ready}" Content="{Binding Text.Favorite, StringFormat='★  {0}'}"
+                          AutomationProperties.Name="{Binding Text.Favorite, StringFormat='{}{0} · Take 1'}"
+                          Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Background="#0A1B28" CornerRadius="8" Padding="10">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Take 2" FontWeight="SemiBold" FontSize="17"/>
+                    <TextBlock Grid.Column="1" Classes="muted" Text="{Binding SecondLength}"/>
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Button Command="{Binding PlayCommand}" CommandParameter="2" IsEnabled="{Binding CanPlaySecond}"
+                            Classes="primary" Padding="10,8" Content="{Binding Text.Play}"
+                            AutomationProperties.Name="{Binding Text.Play, StringFormat='{}{0} · Take 2'}"/>
+                    <vm:Waveform Grid.Column="1" Height="34" Recording="{Binding Second}"/>
+                  </Grid>
+                  <TextBlock Text="{Binding SecondAnswer}" TextWrapping="Wrap" IsVisible="{Binding Ready}" FontSize="13"/>
+                  <Button Command="{Binding PickFavoriteCommand}" CommandParameter="2" Classes.active="{Binding SecondChosen}"
+                          IsEnabled="{Binding CanPreferSecond}" IsVisible="{Binding Ready}" Content="{Binding Text.Favorite, StringFormat='★  {0}'}"
+                          AutomationProperties.Name="{Binding Text.Favorite, StringFormat='{}{0} · Take 2'}"
+                          Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                </StackPanel>
+              </Border>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBlock Classes="muted" Text="{Binding Level}" TextWrapping="Wrap" FontSize="13"/>
+              <TextBlock Grid.Column="1" Text="{Binding Message}" MaxWidth="240" TextWrapping="Wrap" Foreground="#FFCA8C"/>
+              <Button Grid.Column="2" Content="{Binding Text.Stop}" Command="{Binding StopCommand}" IsEnabled="{Binding Active}" Padding="10,5"/>
+            </Grid>
+            <StackPanel Spacing="10" IsVisible="{Binding Asking}">
+              <TextBlock Text="{Binding Prompt}" FontWeight="SemiBold" FontSize="17"/>
+              <TextBox Text="{Binding Response}" AutomationProperties.Name="{Binding Prompt}" MaxLength="500" TextWrapping="Wrap"/>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="primary" Content="{Binding Text.Clear}" Command="{Binding RespondCommand}" CommandParameter="yes" IsEnabled="{Binding CanConfirm}"/>
+                <Button Content="{Binding Text.Unclear}" Command="{Binding RespondCommand}" CommandParameter="no"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding Ready}">
+              <Grid ColumnDefinitions="*,160,160">
+                <TextBlock Grid.Column="1" Text="Take 1" HorizontalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="Take 2" HorizontalAlignment="Center"/>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Scores}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ScoreRow">
+                    <Grid ColumnDefinitions="*,160,160" Margin="0,0,0,3">
+                      <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap"/>
+                      <ItemsControl Grid.Column="1" ItemsSource="{Binding First}" ItemsPanel="{StaticResource Scale}"
+                                    ItemTemplate="{StaticResource Score}" HorizontalAlignment="Center"/>
+                      <ItemsControl Grid.Column="2" ItemsSource="{Binding Second}" ItemsPanel="{StaticResource Scale}"
+                                    ItemTemplate="{StaticResource Score}" HorizontalAlignment="Center"/>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Classes="muted" Text="{Binding Hint}" TextWrapping="Wrap" FontSize="13"/>
+                <Button Grid.Column="1" Classes="primary" Content="{Binding Text.FinishReview}" IsVisible="{Binding CanRate}"
+                        IsEnabled="{Binding CanFinish}" Command="{Binding CompleteReviewCommand}"/>
+              </Grid>
+              <TextBlock Text="{Binding FirstSource}" TextWrapping="Wrap" IsVisible="{Binding Completed}"/>
+              <TextBlock Text="{Binding SecondSource}" TextWrapping="Wrap" IsVisible="{Binding Completed}"/>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -8,7 +8,7 @@ namespace TVS.Desktop;
 
 public sealed record Card(string Name, string Info, string Languages, string Resume, ICommand Open);
 public sealed record CastRow(string Name, string Action, bool Active, ICommand Pick);
-public sealed record LocaleRow(string Tag, bool Active, ICommand Pick);
+public sealed record LocaleRow(string Tag, string AccessibleName, bool Active, ICommand Pick);
 
 public sealed partial class Shell : ObservableObject
 {
@@ -75,7 +75,7 @@ public sealed partial class Shell : ObservableObject
             c.Id == current.LastCharacter, new RelayCommand(() => Select(c.Id, current.LastLanguage!.Value)))) ?? [];
 
     public IEnumerable<LocaleRow> Languages => current?.Languages.Select(l =>
-        new LocaleRow(l.Tag.ToUpperInvariant(), l.Id == current.LastLanguage,
+        new LocaleRow(l.Tag.ToUpperInvariant(), $"{Text.Language} · {l.Tag.ToUpperInvariant()}", l.Id == current.LastLanguage,
             new RelayCommand(() => Select(current.LastCharacter, l.Id)))) ?? [];
 
     private void Select(Guid? character, Guid language) =>
@@ -84,6 +84,7 @@ public sealed partial class Shell : ObservableObject
             bool changedCharacter = character != current!.LastCharacter;
             current = studio.Select(current.Id, character, language);
             if (changedCharacter) ReloadLibrary();
+            if (InDialogs && Comparing) OpenComparison();
         });
 
     private void Browse()
@@ -107,6 +108,7 @@ public sealed partial class Shell : ObservableObject
     private void Navigate(string target) => Run(() =>
     {
         if (ImportBusy) return;
+        CloseComparison();
         if (target != "voices")
         {
             Preview?.Stop();
@@ -116,7 +118,11 @@ public sealed partial class Shell : ObservableObject
         else if (HasProject || target == "settings") page = target;
         if (InVoices) Preview ??= new AudioPreview(current!.Id, reader, player, Text);
         if (!InDialogs) ClearImport();
-        if (InDialogs && current is not null) scriptLibrary = studio.ReadScripts(current.Id);
+        if (InDialogs && current is not null)
+        {
+            scriptLibrary = studio.ReadScripts(current.Id);
+            OpenComparison();
+        }
         Cancel();
     });
 
@@ -126,6 +132,7 @@ public sealed partial class Shell : ObservableObject
         studio.UiLanguage = language;
         Text = new(language == "de");
         Preview?.Translate(Text);
+        Listening?.Translate(Text);
         RefreshProfileMenu();
     });
 

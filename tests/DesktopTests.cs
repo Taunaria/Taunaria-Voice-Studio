@@ -157,7 +157,7 @@ public sealed partial class DesktopTests
         if (Environment.GetEnvironmentVariable("TVS_SCREENSHOTS") is { Length: > 0 } path)
         {
             Directory.CreateDirectory(path);
-            string issue = name.StartsWith("audio-") ? "1241" :
+            string issue = name.StartsWith("blind-") ? "1242" : name.StartsWith("audio-") ? "1241" :
                 name.StartsWith("library-") || name.StartsWith("import-") ? "1240" : "1239";
             bitmap.Save(Path.Combine(path, $"TVS-{issue}-{name}.png"));
         }

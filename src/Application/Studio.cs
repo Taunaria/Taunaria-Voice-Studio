@@ -49,6 +49,22 @@ public sealed class Studio(IProjectStore store)
     }
     public void Import(ImportPreview preview, CancellationToken token = default) => store.Import(preview, token);
 
+    public PairHistory[] History(Guid project, Guid character, Guid language) =>
+        store.History(project, character, language);
+    public ListeningSession OpenPair(Guid project, TakePair pair) =>
+        store.OpenPair(project, pair, Random.Shared.Next(2) == 1);
+    public ListeningSession ChangeReview(Guid project, ListeningSession session, ReviewChange change) =>
+        store.ChangeReview(project, session.Id, session.Version, change);
+    public TakeSource[] Reveal(Guid project, Guid session) => store.Reveal(project, session);
+
+    public AudioClip ReadClip(Guid project, string hash, WaveReader reader, CancellationToken token)
+    {
+        using var stream = store.OpenOriginal(project, hash);
+        var clip = reader.Read(project, stream, token);
+        if (clip.Hash != hash) throw new InvalidDataException();
+        return clip;
+    }
+
     private static string Validate(string name) =>
         name.Trim() is { Length: > 0 and <= 80 } clean && !clean.Any(char.IsControl)
             ? clean : throw new ArgumentException(nameof(name));

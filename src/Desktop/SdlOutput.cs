@@ -13,10 +13,11 @@ public sealed class SdlOutput : IAudioOutput
 
     private unsafe void Write(float[] samples, int rate, int channels, CancellationToken token)
     {
+        bool started = false;
         try
         {
             using var sdl = Sdl.GetApi();
-            if (sdl.InitSubSystem(Sdl.InitAudio) != 0) throw new AudioDeviceException(sdl.GetErrorS());
+            if (sdl.InitSubSystem(Sdl.InitAudio) != 0) throw new AudioDeviceException(sdl.GetErrorS(), beforeOutput: true);
             uint device = 0;
             try
             {
@@ -27,12 +28,13 @@ public sealed class SdlOutput : IAudioOutput
                 };
                 AudioSpec actual;
                 device = sdl.OpenAudioDevice((byte*)null, 0, &wanted, &actual, 0);
-                if (device == 0) throw new AudioDeviceException(sdl.GetErrorS());
+                if (device == 0) throw new AudioDeviceException(sdl.GetErrorS(), beforeOutput: true);
                 token.ThrowIfCancellationRequested();
                 fixed (float* data = samples)
                     if (sdl.QueueAudio(device, data, checked((uint)samples.Length * sizeof(float))) != 0)
-                        throw new AudioDeviceException(sdl.GetErrorS());
+                        throw new AudioDeviceException(sdl.GetErrorS(), beforeOutput: true);
 
+                started = true;
                 sdl.PauseAudioDevice(device, 0);
                 var timer = Stopwatch.StartNew();
                 double timeout = (double)samples.Length / channels / rate + 3;
@@ -56,7 +58,7 @@ public sealed class SdlOutput : IAudioOutput
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
         {
-            throw new AudioDeviceException("SDL unavailable.", ex);
+            throw new AudioDeviceException("SDL unavailable.", ex, beforeOutput: !started);
         }
     }
 }

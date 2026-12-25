@@ -78,6 +78,7 @@ public sealed partial class Shell
     {
         get
         {
+            if (Comparing) return [];
             string? language = current?.Languages.FirstOrDefault(l => l.Id == current.LastLanguage)?.Tag;
             return CharacterScripts.Where(row => string.Equals(row.Key.Language, language, StringComparison.OrdinalIgnoreCase))
                 .Select(row => new ScriptLine(KeyLabel(row.Key), row.Revision.Text,
@@ -273,6 +274,7 @@ public sealed partial class Shell
 
     internal void CloseLibrary()
     {
+        CloseComparison();
         importCancellation?.Cancel();
         Portrait?.Dispose();
     }

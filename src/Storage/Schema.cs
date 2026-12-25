@@ -138,7 +138,18 @@ internal static class Schema
             FOREIGN KEY(project_id,take_id) REFERENCES takes(project_id,id),
             FOREIGN KEY(project_id,sha256) REFERENCES wave_originals(project_id,sha256)
         ) STRICT;
-        """
+        """,
+
+        Entity("listening_sessions", """
+            revision_id TEXT NOT NULL,
+            first_take INTEGER NOT NULL,
+            second_take INTEGER NOT NULL CHECK(second_take>first_take),
+            state TEXT NOT NULL CHECK(json_valid(state)),
+            touched INTEGER NOT NULL,
+            UNIQUE(project_id,revision_id,first_take,second_take),
+            FOREIGN KEY(project_id,revision_id,first_take) REFERENCES takes(project_id,revision_id,take_no),
+            FOREIGN KEY(project_id,revision_id,second_take) REFERENCES takes(project_id,revision_id,take_no)
+            """)
     ];
 
     internal static void Apply(SqliteConnection db, bool creating, params string[] versions)
