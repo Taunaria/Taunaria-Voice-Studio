@@ -43,6 +43,8 @@ public sealed partial class Shell : ObservableObject
     public bool InSettings => page == "settings";
     public bool InVoices => page == "voices";
     public bool InDialogs => page == "dialogs";
+    public bool InBudget => page == "budget";
+    public BudgetPanel? Costs { get; private set; }
     public bool InReview => page == "review";
     public bool HasProject => current != null;
     public bool Empty => projects.Length == 0 && unavailable.Length == 0;
@@ -51,12 +53,12 @@ public sealed partial class Shell : ObservableObject
     public string Title => page switch
     {
         "characters" => Text.Library, "settings" => Text.Settings, "dialogs" => Text.Dialogs,
-        "voices" => Text.Voices, "review" => Text.Review, _ => Text.Projects
+        "voices" => Text.Voices, "review" => Text.Review, "budget" => Text.Budget, _ => Text.Projects
     };
     public string AddLabel => InCatalog ? Text.NewProject : Text.NewCharacter;
     public string Placeholder => InCatalog ? Text.Name : Text.CharacterName;
     public bool CanAdd => (InCatalog || InCast) && !Editing;
-    public bool Other => !InCatalog && !InCast && !InVoices && !InDialogs;
+    public bool Other => !InCatalog && !InCast && !InVoices && !InDialogs && !InBudget;
     public AudioPreview? Preview { get; private set; }
     public string Explanation => InSettings ? Text.Hint : Text.Later;
     public string Warning => failed ? Text.Error : InCatalog && unavailable.Length > 0
@@ -116,6 +118,8 @@ public sealed partial class Shell : ObservableObject
         }
         if (target == "projects") Browse();
         else if (HasProject || target == "settings") page = target;
+        Costs = null;
+        if (InBudget) Costs = new(studio, current!, German);
         if (InVoices) Preview ??= new AudioPreview(current!.Id, reader, player, Text);
         if (!InDialogs) ClearImport();
         if (InDialogs && current is not null)
@@ -131,6 +135,7 @@ public sealed partial class Shell : ObservableObject
     {
         studio.UiLanguage = language;
         Text = new(language == "de");
+        Costs?.Translate(German);
         Preview?.Translate(Text);
         Listening?.Translate(Text);
         RefreshProfileMenu();

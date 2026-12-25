@@ -5,6 +5,8 @@ namespace TVS.Application;
 
 public sealed class Studio(IProjectStore store)
 {
+    public ICostBook Costs => store;
+
     public string UiLanguage
     {
         get => store.UiLanguage ?? (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en");

@@ -82,6 +82,13 @@
             <TextBlock Text="{Binding Text.Dialogs}" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
+        <Button Classes="nav" Classes.active="{Binding InBudget}" IsEnabled="{Binding HasProject}"
+                Command="{Binding NavigateCommand}" CommandParameter="budget" AutomationProperties.Name="{Binding Text.Budget}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Path Data="M2 5H21V21H2Z M2 5L17 1V5 M22 10H15V16H22Z" Stroke="#B8D7E2" StrokeThickness="1.5" Width="24" Height="24"/>
+            <TextBlock Text="{Binding Text.Budget}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
         <Button Classes="nav" Classes.active="{Binding InReview}" IsEnabled="{Binding HasProject}"
                 Command="{Binding NavigateCommand}" CommandParameter="review" AutomationProperties.Name="{Binding Text.Review}">
           <StackPanel Orientation="Horizontal" Spacing="14">
@@ -402,6 +409,11 @@
                   <TextBlock TextWrapping="Wrap" Foreground="#BDDAE6" Text="{Binding Message}"/>
                 </StackPanel>
               </DataTemplate>
+            </ContentControl.ContentTemplate>
+          </ContentControl>
+          <ContentControl IsVisible="{Binding InBudget}" Content="{Binding Costs}" HorizontalContentAlignment="Stretch" Margin="0,0,16,0">
+            <ContentControl.ContentTemplate>
+              <DataTemplate x:DataType="vm:BudgetPanel"><vm:BudgetView/></DataTemplate>
             </ContentControl.ContentTemplate>
           </ContentControl>
           <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Other}" Text="{Binding Explanation}"/>

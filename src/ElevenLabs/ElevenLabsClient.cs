@@ -3,22 +3,31 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using TVS.Application;
+using TVS.Core;
 
 namespace TVS.ElevenLabs;
 
+public sealed record BillingContext(ICostBook Book, Guid Character, Guid PlanVersion);
+
 public sealed partial class ElevenLabsClient : IVoiceProvider, IDisposable
 {
+    private readonly BillingContext? billing;
+    private readonly bool loopback;
     private readonly Guid project;
     private readonly HttpClient? http;
     private readonly Func<Guid, string> readKey;
 
-    public ElevenLabsClient(Guid project, bool online = false)
+    public ElevenLabsClient(Guid project, bool online = false, BillingContext? billing = null)
         : this(project, online ? new Uri("https://api.elevenlabs.io/") : null,
-            SystemCredential.Read, TimeSpan.FromSeconds(60)) { }
+            SystemCredential.Read, TimeSpan.FromSeconds(60)) => this.billing = billing;
 
     // Test transport accepts only a loopback port and an independent fake credential source.
-    internal ElevenLabsClient(Guid project, int port, Func<Guid, string> testKey, TimeSpan timeout)
-        : this(project, new Uri($"http://127.0.0.1:{port}/"), testKey, timeout) { }
+    internal ElevenLabsClient(Guid project, int port, Func<Guid, string> testKey, TimeSpan timeout, BillingContext? billing = null)
+        : this(project, new Uri($"http://127.0.0.1:{port}/"), testKey, timeout)
+    {
+        loopback = true;
+        this.billing = billing;
+    }
 
     private ElevenLabsClient(Guid project, Uri? endpoint, Func<Guid, string> readKey, TimeSpan timeout)
     {
@@ -43,14 +52,48 @@ public sealed partial class ElevenLabsClient : IVoiceProvider, IDisposable
 
     public void Dispose() => http?.Dispose();
 
-    private Task<TResult> Post<T, TResult>(string path, T request, Approval<T> approval,
+    private async Task<TResult> Post<T, TResult>(string path, T request, Approval<T> approval,
         object payload, Func<byte[], string?, TResult> parse, CancellationToken token) where T : class
     {
         token.ThrowIfCancellationRequested();
         if (http is null) throw new ProviderException(ProviderError.Offline);
         if (approval is null || !approval.TryConsume(project, request))
             throw new ProviderException(ProviderError.ApprovalRequired);
-        return Send(path, payload, approval.OrderId, parse, token);
+        // Only the isolated transport tests can exercise POST without a ledger.
+        if (billing is null)
+        {
+            if (!loopback) throw new BudgetException(BudgetBlock.NoLimit);
+            return await Send(path, payload, approval.OrderId, parse, token).ConfigureAwait(false);
+        }
+
+        Usage usage = request switch
+        {
+            SynthesisRequest line => Usage.Take(line),
+            VoiceDesign design => new(design.ModelId, ChargeKind.Preview, design.Text.EnumerateRunes().Count(), ""),
+            SaveVoice => new("voice-library", ChargeKind.SaveVoice, 0, ""),
+            _ => throw new BudgetException(BudgetBlock.Invalid)
+        };
+        var quota = await QuotaAsync(token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        billing.Book.Reserve(project, billing.Character, billing.PlanVersion, approval.OrderId, [usage], quota);
+        try
+        {
+            // Audio alone carries no order-specific charge. Keep the reservation until reconciliation.
+            return await Send(path, payload, approval.OrderId, parse, token).ConfigureAwait(false);
+        }
+        catch (ProviderException ex) when (ex.UncertainOrderId is null &&
+            ex.Error is ProviderError.CredentialUnavailable or ProviderError.Unauthorized or ProviderError.Forbidden
+                or ProviderError.RateLimited)
+        {
+            billing.Book.Reconcile(project, approval.OrderId, new(0, 0, Rejected: true));
+            throw;
+        }
+        catch (OperationCanceledException ex) when (ex is not ProviderCanceledException)
+        {
+            // Send wraps cancellations once a request may have left the process.
+            billing.Book.Reconcile(project, approval.OrderId, new(0, 0, Rejected: true));
+            throw;
+        }
     }
 
     private async Task<T> Send<T>(string path, object? payload, Guid? order,

@@ -19,7 +19,7 @@ public interface IAudioAnalysisCache
     void Write(Guid project, string hash, AudioAnalysis analysis);
 }
 
-public interface IProjectStore
+public interface IProjectStore : ICostBook
 {
     PairHistory[] History(Guid project, Guid character, Guid language);
     ListeningSession OpenPair(Guid project, TakePair pair, bool reverse);

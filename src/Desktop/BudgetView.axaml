@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TVS.Desktop" x:Class="TVS.Desktop.BudgetView" x:DataType="vm:BudgetPanel">
+  <StackPanel Spacing="14">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="18" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      <CheckBox Grid.Column="1" Content="{Binding Source}" IsChecked="{Binding Provider}"/>
+    </Grid>
+    <Border Classes="tile" Padding="18,16">
+      <StackPanel Spacing="14">
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Classes="muted" Text="{Binding ProjectLabel}"/>
+          <TextBlock FontWeight="SemiBold" FontSize="18" Text="{Binding Available}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="5">
+          <TextBlock Classes="muted" Text="{Binding PaidLabel}"/>
+          <TextBlock FontWeight="SemiBold" FontSize="18" Text="{Binding Paid}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Classes="muted" Text="{Binding ReservedLabel}"/>
+          <TextBlock FontWeight="SemiBold" FontSize="18" Text="{Binding Reserved}" TextWrapping="Wrap"/>
+        </StackPanel>
+        </Grid>
+        <Border Background="#345063" Height="1"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Classes="muted" Text="{Binding QuotaLabel}"/>
+              <TextBlock Text="{Binding Balance}" FontWeight="SemiBold"/>
+            </StackPanel>
+            <TextBlock Classes="muted" FontSize="13" Text="{Binding Timestamp}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" IsVisible="{Binding Simulation}" Orientation="Horizontal" Spacing="8">
+            <TextBox Width="194" MaxLength="15" PlaceholderText="{Binding TestHint}" AutomationProperties.Name="{Binding TestHint}"
+                     VerticalAlignment="Center" Text="{Binding TestCharacters}"/>
+            <Button Content="{Binding ResetLabel}" Command="{Binding SetQuotaCommand}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+    <Border Classes="tile" Padding="18,14" IsVisible="{Binding Simulation}">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding Banner}" Foreground="#54E5D6" VerticalAlignment="Center" FontWeight="SemiBold"/>
+          <CheckBox Grid.Column="1" Content="{Binding AllLabel}" IsChecked="{Binding All}"/>
+        </Grid>
+        <Grid ColumnDefinitions="1.15*,1.25*,1.05*,0.9*,1.2*" ColumnSpacing="10">
+        <StackPanel Grid.Column="0" Spacing="6">
+          <TextBlock Classes="muted" Text="{Binding ModelLabel}"/>
+          <TextBox Text="{Binding Model}" MaxLength="60" AutomationProperties.Name="{Binding ModelLabel}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="6">
+          <TextBlock Classes="muted" Text="{Binding PriceLabel}"/>
+          <TextBox Text="{Binding Price}" MaxLength="16" AutomationProperties.Name="{Binding PriceLabel}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="6">
+          <TextBlock Classes="muted" Text="{Binding LimitLabel}"/>
+          <TextBox Text="{Binding Limit}" MaxLength="16" AutomationProperties.Name="{Binding LimitLabel}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="3" Spacing="6">
+          <TextBlock Classes="muted" Text="{Binding TakesLabel}"/>
+          <TextBox Text="{Binding Takes}" MaxLength="4" AutomationProperties.Name="{Binding TakesLabel}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="4" Spacing="6">
+          <TextBlock Classes="muted" Text="{Binding PreviewLabel}"/>
+          <TextBox Text="{Binding Preview}" MaxLength="7" AutomationProperties.Name="{Binding PreviewLabel}"/>
+        </StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <TextBlock Classes="muted" Text="{Binding EstimateLabel}"/>
+            <TextBlock FontSize="21" FontWeight="Bold" Text="{Binding Total}" Foreground="#54E5D6"/>
+          </StackPanel>
+          <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Detail}"/>
+        </Grid>
+        <WrapPanel>
+          <Button Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" Margin="0,0,10,0"/>
+          <Button Classes="primary" Content="{Binding SimulateLabel}" IsEnabled="{Binding CanSimulate}" Command="{Binding SimulateCommand}" Margin="0,0,10,0"/>
+          <Button Content="{Binding StartLabel}" IsEnabled="False"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <TextBlock Text="{Binding Notice}" Foreground="#FFD078" TextWrapping="Wrap"/>
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+      <TextBlock FontSize="19" FontWeight="SemiBold" Text="{Binding HistoryLabel}"/>
+      <TextBlock Grid.Column="1" Classes="muted" HorizontalAlignment="Right" Text="{Binding Figure}" TextTrimming="CharacterEllipsis"/>
+    </Grid>
+    <ItemsControl ItemsSource="{Binding History}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <Border Classes="tile" Padding="14,10" Margin="0,0,0,8">
+            <TextBlock Text="{Binding .}" TextWrapping="Wrap" FontSize="14" LineHeight="22"/>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

@@ -76,7 +76,9 @@ public sealed partial class ElevenLabsClient
             var sub = Decode<Subscription>(bytes, type);
             if (sub.CharacterCount < 0 || sub.CharacterLimit < 0 ||
                 (sub.CharacterCount is null && sub.CharacterLimit is null)) throw new InvalidDataException();
-            return new CharacterQuota(sub.CharacterCount, sub.CharacterLimit, DateTimeOffset.UtcNow);
+            var quota = new CharacterQuota(sub.CharacterCount, sub.CharacterLimit, DateTimeOffset.UtcNow);
+            billing?.Book.RecordQuota(project, quota);
+            return quota;
         }, cancellation);
 
     public Task<VoicePreview[]> DesignAsync(VoiceDesign request, Approval<VoiceDesign> approval,

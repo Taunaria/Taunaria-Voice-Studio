@@ -49,6 +49,49 @@ zufälliger Projekt-ID. Für die Tests keine Zugangsdaten einrichten.
 dotnet test TVS.slnx --no-build --filter FullyQualifiedName~ElevenLabsTests
 ```
 
+## Budget und Kosten
+
+Unter **Budget & Kosten** plant die ausgewählte Figur mit der zuletzt gewählten
+Sprachfassung. Die Simulation verwendet je Dialogvariante die neueste Revision.
+Sie zählt Unicode-Codepunkte einschließlich Leerzeichen und Satzzeichen im
+Dialogtext. „Alle Sprachfassungen“ schließt auch Arbeitsübersetzungen ein.
+Jeder Take und jede Wiederholung zählt erneut. Vorschauzeichen kommen einmal
+zum Stapel hinzu. Im Test gilt für die Vorschau derselbe eingegebene Preis.
+
+1. Zum Nachvollziehen die vier deutschen Zeilen aus `samples/baumeister.json`
+   importieren. Ein Testmodell und 0,08 USD je 1.000 Zeichen eingeben.
+   Mit einem Take je Zeile und 0 Vorschauzeichen ergeben sich 0,00872 USD.
+2. **Plan speichern** ist ohne Freigabe möglich. Für eine Simulation ein
+   Projektlimit eintragen, den Plan speichern und den gemeinsamen Testbestand
+   in Zeichen setzen. Das Setzen ersetzt den simulierten Rest für alle lokalen
+   Projekte. Es löst keine Aufladung aus. Testtarife gelten 24 Stunden.
+3. **Kosten simulieren** bucht nur im Testbestand. Jeder bewusste weitere
+   Durchlauf zählt als neuer Versuch. Die Produktionsschaltfläche bleibt aus.
+   Über **Anbieterhistorie anzeigen** liest man getrennt gespeicherte Werte.
+   Die App ruft dabei keine Anbieter ab.
+
+Das lokale Profil enthält `simulation.sqlite` und `costs.sqlite`. Beide bei
+geschlossener App mit den Projektordnern sichern. Eine gemeinsame SQLite-
+Transaktion prüft den aktiven Tarifstand, das Projektlimit und den Bestand und
+reserviert vor dem Versand. Beträge werden als Dezimalwerte in USD gespeichert.
+Unbekannte oder mindestens fünf Minuten alte Kontingente sperren die Buchung.
+Der Schutz gilt innerhalb eines lokalen Profils. Da der Adapter keine eindeutige
+Kontokennung liefert, sperrt eine offene Anbieterreservierung vorsorglich alle
+Projekte im Profil. Andere Geräte und externe Verbraucher sind nicht erfasst.
+
+Für spätere Anbieteraufträge mit geprüften Rechten und ausdrücklicher Freigabe
+braucht der Client einen `BillingContext` mit Kostenbuch, Figur und gültiger
+Planversion. `SaveBudget` versioniert die Tarifregeln je Modell und Vorgang
+(USD je tausend Zeichen, Festpreis und Mindestbetrag je Versuch). Die Übernahme
+einer Vorschau hat den eigenen Tarif `voice-library` / `SaveVoice`. Die
+Anwendung muss das gewählte Modell und den Stand vor der Freigabe prüfen.
+Ein frischer Kontingentabruf erfolgt vor jedem kostenpflichtigen Versand.
+Eine erhaltene WAV oder eine Differenz im Gesamtverbrauch belegt keinen Preis.
+Die Reservierung bleibt bis zum eindeutigen Abgleich über `Reconcile` mit
+Projekt, Auftragsnummer, tatsächlichen Zeichen und USD bestehen. Auch bei
+Zeitüberschreitung und Neustart erfolgt kein automatischer Neuversand.
+Die Anbieterhistorie ist im Desktop nur lesbar. Ein Live-Abgleich steht aus.
+
 ## Erster Durchlauf
 
 1. **Neues Projekt** wählen und einen Namen eingeben. Die Figurenansicht öffnet sich.

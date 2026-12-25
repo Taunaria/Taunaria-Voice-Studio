@@ -32,12 +32,12 @@ internal sealed class LocalProviderServer : IAsyncDisposable
         serve = Serve(stop.Token);
     }
 
-    internal ElevenLabsClient Client(TimeSpan? timeout = null, Func<Guid, string>? key = null) =>
+    internal ElevenLabsClient Client(TimeSpan? timeout = null, Func<Guid, string>? key = null, BillingContext? billing = null) =>
         new(Project, ((IPEndPoint)listener.LocalEndpoint).Port, key ?? (id =>
         {
             KeyReads++;
             return id == Project ? FakeKey : "";
-        }), timeout ?? TimeSpan.FromSeconds(5));
+        }), timeout ?? TimeSpan.FromSeconds(5), billing);
 
     internal void Enqueue(Reply response) { lock (replies) replies.Enqueue(response); }
 
