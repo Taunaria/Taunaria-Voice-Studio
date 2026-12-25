@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Application/TVS.Application.csproj" />
+    <ProjectReference Include="../ElevenLabs/TVS.ElevenLabs.csproj" />
     <ProjectReference Include="../Storage/TVS.Storage.csproj" />
     <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />

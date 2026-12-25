@@ -15,6 +15,40 @@ Die Desktop-Projektdatei enthält beide Laufzeitziele. Für den jeweiligen Build
 `dotnet build src/Desktop -c Release -r win-x64 --no-restore` verwenden.
 Ein Cross-Build ersetzt den Start auf dem jeweiligen Zielsystem nicht.
 
+## ElevenLabs-Adapter
+
+Der Desktop aktiviert keine Onlineverbindung. `TVS.ElevenLabs` stellt
+`IVoiceProvider` für die spätere Einbindung bereit. Der Standardkonstruktor
+mit Projekt-ID bleibt offline. Nur ein ausdrücklich online erzeugter Client
+darf Modelle, Stimmen und Zeichenkontingent abrufen. Unbekannte Werte bleiben
+offen. Kontingent ist keine Kostenschätzung.
+
+Der Adapter liest vorhandene, vom Nutzer auf nötige Rechte und Verbrauch
+begrenzte Schlüssel. Er legt keine Einträge an. Die Referenz ergibt sich aus
+der Projekt-UUID in Kleinbuchstaben mit Bindestrichen.
+
+- macOS-Schlüsselbund, generisches Passwort mit Dienst
+  `Taunaria.VoiceStudio.ElevenLabs` und Account `<Projekt-UUID>` (UTF-8).
+- Windows-Anmeldeinformationsverwaltung, generische Anmeldeinformation mit
+  Ziel `Taunaria.VoiceStudio.ElevenLabs/<Projekt-UUID>` (Passwort als UTF-16LE).
+
+Für Stimmentwurf, Übernahme einer Vorschau und Sprachsynthese muss die
+aufrufende Anwendung nach Rechte- und Budgetprüfung je Nutzerentscheidung
+genau einmal `Approval<T>.Confirm` aufrufen. Dieselbe Freigabe bei mehrfacher
+Auslösung weiterreichen. Bei Projektwechsel den Client verwerfen. Ein erneuter
+Versuch braucht eine neue Entscheidung. Bei `UncertainOrderId` die Abrechnung
+vorher klären. Der Adapter führt kein dauerhaftes Kostenbuch.
+Vorschauen verwenden PCM mit 24 kHz, Sprachsynthese liefert geprüftes WAV
+mit 24 kHz. Kein automatischer Wechsel zu einem anderen Format oder Modell.
+
+Die Adaptertests verwenden lokale HTTP-Antworten und erfundene Schlüssel.
+Der Betriebssystemtest sucht ausschließlich einen fehlenden Eintrag mit
+zufälliger Projekt-ID. Für die Tests keine Zugangsdaten einrichten.
+
+```sh
+dotnet test TVS.slnx --no-build --filter FullyQualifiedName~ElevenLabsTests
+```
+
 ## Erster Durchlauf
 
 1. **Neues Projekt** wählen und einen Namen eingeben. Die Figurenansicht öffnet sich.

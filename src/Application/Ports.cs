@@ -19,11 +19,6 @@ public interface IAudioAnalysisCache
     void Write(Guid project, string hash, AudioAnalysis analysis);
 }
 
-public interface IVoiceProvider
-{
-    Task SynthesizeAsync(SynthesisRequest request, Stream destination, CancellationToken cancellation);
-}
-
 public interface IProjectStore
 {
     string? UiLanguage { get; set; }

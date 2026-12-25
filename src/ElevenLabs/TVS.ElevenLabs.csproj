@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Application/TVS.Application.csproj" />
+    <InternalsVisibleTo Include="TVS.Tests" />
+  </ItemGroup>
+</Project>
